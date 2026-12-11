@@ -22,6 +22,8 @@ import java.util.zip.Deflater;
  */
 public class ExplosionSampleGenerator {
 
+    private static final System.Logger LOG = System.getLogger(ExplosionSampleGenerator.class.getName());
+
     private static final int HIRES_SCALE = 4;
 
     private final Random random = new Random();
@@ -82,8 +84,7 @@ public class ExplosionSampleGenerator {
             System.exit(0);
 
         } catch (Exception e) {
-            System.err.println("Failed to generate samples: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(System.Logger.Level.ERROR, "Failed to generate samples", e);
             System.exit(1);
         }
     }

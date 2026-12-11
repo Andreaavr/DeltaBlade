@@ -22,7 +22,11 @@ import java.util.function.Consumer;
 public final class HighScoreClient {
 
     public static final String ENDPOINT = "https://spoteroxe.de/deltablade/scoreboard.php";
-    static final String HMAC_SECRET = "DeltaBlade-spoteroxe-hs-7c4e91b2";
+
+    /** Variable de entorno con la clave HMAC compartida con el servidor de récords. */
+    static final String SECRET_ENV = "DELTABLADE_HS_SECRET";
+    /** Propiedad del sistema ({@code -Ddeltablade.hs.secret=...}) que tiene prioridad sobre la variable de entorno. */
+    static final String SECRET_PROPERTY = "deltablade.hs.secret";
 
     private static final Duration TIMEOUT = Duration.ofSeconds(3);
     private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -63,6 +67,29 @@ public final class HighScoreClient {
     }
 
     private HighScoreClient() {}
+
+    /**
+     * Obtiene la clave HMAC de la configuración, nunca del código fuente.
+     * Primero mira la propiedad del sistema y después la variable de entorno.
+     *
+     * @return la clave, o una cadena vacía si no está configurada
+     */
+    static String secret() {
+        String value = System.getProperty(SECRET_PROPERTY);
+        if (value == null || value.isBlank()) {
+            value = System.getenv(SECRET_ENV);
+        }
+        return value == null ? "" : value.trim();
+    }
+
+    /**
+     * Indica si se pueden enviar récords a la tabla global, es decir, si hay clave configurada.
+     *
+     * @return {@code true} si la clave HMAC está configurada
+     */
+    public static boolean canSubmit() {
+        return !secret().isEmpty();
+    }
 
     /**
      * Indica si ya se ha descargado alguna vez la tabla global.
@@ -121,6 +148,10 @@ public final class HighScoreClient {
      * @param onDone acción que recibe el resultado en el hilo de JavaFX
      */
     public static void submit(String name, int score, int wave, Consumer<SubmitResult> onDone) {
+        if (!canSubmit()) {
+            complete(onDone, SubmitResult.fail());
+            return;
+        }
         if (!SUBMITTING.compareAndSet(false, true)) {
             complete(onDone, SubmitResult.fail());
             return;
@@ -153,9 +184,13 @@ public final class HighScoreClient {
     }
 
     static String token(String name, int score, int wave) {
+        String key = secret();
+        if (key.isEmpty()) {
+            return "";
+        }
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(HMAC_SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            mac.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             byte[] raw = mac.doFinal((name + "|" + score + "|" + wave).getBytes(StandardCharsets.UTF_8));
             StringBuilder hex = new StringBuilder(raw.length * 2);
             for (byte b : raw) {

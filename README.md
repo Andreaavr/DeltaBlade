@@ -17,6 +17,7 @@
 - [JAR ejecutable](#jar-ejecutable)
 - [Instaladores (Mac, Windows, Linux)](#instaladores-mac-windows-linux)
 - [Idioma del juego](#idioma-del-juego)
+- [Récords globales](#récords-globales)
 - [Cómo se juega](#cómo-se-juega)
 - [Mecánicas del juego](#mecánicas-del-juego)
 - [Pruebas y calidad](#pruebas-y-calidad)
@@ -113,6 +114,16 @@ El juego está disponible en **español** (por defecto) e **inglés**. El idioma
 Los textos están en `src/main/resources/i18n/`:
 - `messages_es.properties`: español
 - `messages_en.properties`: inglés
+
+## Récords globales
+La tabla de récords global se descarga siempre, pero para **enviar** un récord hace falta la clave HMAC compartida con el servidor. Por seguridad, esa clave **no está en el código fuente**: se lee de la configuración al arrancar el juego.
+
+| Opción | Ejemplo |
+|---|---|
+| Variable de entorno | `export DELTABLADE_HS_SECRET=clave` y después `java -jar target/deltablade-1.0.8.jar` |
+| Propiedad del sistema | `java -Ddeltablade.hs.secret=clave -jar target/deltablade-1.0.8.jar` |
+
+Si no se configura, el juego funciona igual y guarda los récords en local; solo se desactiva el envío a la tabla global. En el servidor (`server/scoreboard.php`) la clave se lee de la variable de entorno `DELTABLADE_HS_SECRET`.
 
 ## Cómo se juega
 - **Mover**: flechas (← →) o A/D
@@ -298,6 +309,7 @@ Los sprites de pixel-art del juego proceden del **Space Shooter Pack** de **RGS_
 - [Executable JAR](#executable-jar)
 - [Installers (Mac, Windows, Linux)](#installers-mac-windows-linux)
 - [Game Language](#game-language)
+- [Global High Scores](#global-high-scores)
 - [How to Play](#how-to-play)
 - [Game Features](#game-features)
 - [Tests and Quality](#tests-and-quality)
@@ -394,6 +406,16 @@ The game is available in **Spanish** (default) and **English**. The language is 
 The texts are in `src/main/resources/i18n/`:
 - `messages_es.properties`: Spanish
 - `messages_en.properties`: English
+
+## Global High Scores
+The global high score table is always downloaded, but **submitting** a score needs the HMAC key shared with the server. For security, that key is **not in the source code**: it is read from the configuration when the game starts.
+
+| Option | Example |
+|---|---|
+| Environment variable | `export DELTABLADE_HS_SECRET=key` and then `java -jar target/deltablade-1.0.8.jar` |
+| System property | `java -Ddeltablade.hs.secret=key -jar target/deltablade-1.0.8.jar` |
+
+If it is not configured, the game works normally and keeps scores locally; only submitting to the global table is disabled. On the server (`server/scoreboard.php`) the key is read from the `DELTABLADE_HS_SECRET` environment variable.
 
 ## How to Play
 - **Move**: Arrow keys (← →) or A/D
