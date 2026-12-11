@@ -33,6 +33,36 @@
         <maven-pmd-plugin.version>3.27.0</maven-pmd-plugin.version>
         <spotbugs-maven-plugin.version>4.9.8.5</spotbugs-maven-plugin.version>
         <dependency-check-maven.version>12.1.9</dependency-check-maven.version>
+
+        <!-- SonarQube: la cobertura se mide solo en las clases de lógica, igual que en JaCoCo.
+             La interfaz FXGL/JavaFX, los minijuegos y las herramientas necesitan pantalla y no se prueban con tests unitarios. -->
+        <sonar.coverage.exclusions>
+            **/deltablade/components/**,
+            **/deltablade/minigames/**,
+            **/deltablade/tools/**,
+            **/deltablade/DeltaBladeApp.java,
+            **/deltablade/DeltaBladeFactory.java,
+            **/deltablade/EmbeddedTextures.java,
+            **/deltablade/EntityType.java,
+            **/deltablade/FlightPaths.java,
+            **/deltablade/HighScoreClient.java,
+            **/deltablade/HighScoreOverlay.java,
+            **/deltablade/I18n.java,
+            **/deltablade/JavaSoundMusic.java,
+            **/deltablade/Launcher.java,
+            **/deltablade/MusicCatalog.java,
+            **/deltablade/MusicHelper.java,
+            **/deltablade/MusicLocations.java,
+            **/deltablade/OptionsOverlay.java,
+            **/deltablade/OptionsStore.java,
+            **/deltablade/SettlementOverlay.java,
+            **/deltablade/ShopImages.java,
+            **/deltablade/ShopOverlay.java,
+            **/deltablade/SoundHelper.java,
+            **/deltablade/SpriteSheets.java,
+            **/deltablade/TestMode.java,
+            **/deltablade/WaveManager.java
+        </sonar.coverage.exclusions>
         <maven-javadoc-plugin.version>3.11.2</maven-javadoc-plugin.version>
         <!-- Clave de la API de NVD: se pasa por línea de comandos (-DnvdApiKey=...), nunca se sube al repositorio -->
         <nvdApiKey></nvdApiKey>

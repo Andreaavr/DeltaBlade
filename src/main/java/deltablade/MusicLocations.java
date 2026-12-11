@@ -21,9 +21,17 @@ import java.util.concurrent.TimeUnit;
  */
 final class MusicLocations {
 
+    private static final System.Logger LOG = System.getLogger(MusicLocations.class.getName());
+
     /** Fichero de instrucciones que se crea en la carpeta de música, en el idioma del juego. */
     private static final String README_NAME = I18n.tr("music.readmeName");
     private static final String README = I18n.tr("music.readmeText");
+
+    /**
+     * Carpetas fijas del sistema donde se buscan los programas externos.
+     * No se usa el PATH del usuario para que nadie pueda colar otro programa con el mismo nombre.
+     */
+    private static final List<String> SYSTEM_BIN_DIRS = List.of("/usr/bin", "/bin", "/usr/local/bin");
 
     private MusicLocations() {}
 
@@ -134,9 +142,29 @@ final class MusicLocations {
         return Path.of(value);
     }
 
+    /**
+     * Busca un programa en las carpetas fijas del sistema.
+     *
+     * @param name nombre del programa, por ejemplo {@code xdg-open}
+     * @return ruta absoluta del programa, o {@code null} si no está instalado
+     */
+    static String systemCommand(String name) {
+        for (String dir : SYSTEM_BIN_DIRS) {
+            Path candidate = Path.of(dir, name);
+            if (Files.isExecutable(candidate)) {
+                return candidate.toString();
+            }
+        }
+        return null;
+    }
+
     private static Path xdgUserDirCommand() {
+        String command = systemCommand("xdg-user-dir");
+        if (command == null) {
+            return null;
+        }
         try {
-            Process process = new ProcessBuilder("xdg-user-dir", "MUSIC")
+            Process process = new ProcessBuilder(command, "MUSIC")
                     .redirectError(ProcessBuilder.Redirect.DISCARD)
                     .start();
             if (!process.waitFor(1, TimeUnit.SECONDS) || process.exitValue() != 0) {
@@ -162,7 +190,7 @@ final class MusicLocations {
             }
             seedFromBundled(dir);
         } catch (IOException e) {
-            System.err.println("[Music] Could not prepare " + dir + ": " + e.getMessage());
+            LOG.log(System.Logger.Level.WARNING, "[Music] Could not prepare {0}: {1}", dir, e.getMessage());
         }
         return dir;
     }
@@ -171,17 +199,20 @@ final class MusicLocations {
         Path dir = ensureUserLibrary();
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         try {
-            if (os.contains("mac")) {
-                new ProcessBuilder("open", dir.toAbsolutePath().toString()).start();
-                return;
-            }
+            String command;
             if (os.contains("win")) {
-                new ProcessBuilder("explorer", dir.toAbsolutePath().toString()).start();
+                String windows = System.getenv().getOrDefault("SystemRoot", "C:\\Windows");
+                command = Path.of(windows, "explorer.exe").toString();
+            } else {
+                command = systemCommand(os.contains("mac") ? "open" : "xdg-open");
+            }
+            if (command == null) {
+                LOG.log(System.Logger.Level.WARNING, "[Music] No program found to open {0}", dir);
                 return;
             }
-            new ProcessBuilder("xdg-open", dir.toAbsolutePath().toString()).start();
+            new ProcessBuilder(command, dir.toAbsolutePath().toString()).start();
         } catch (Exception e) {
-            System.err.println("[Music] Could not open folder: " + e.getMessage());
+            LOG.log(System.Logger.Level.WARNING, "[Music] Could not open folder: {0}", e.getMessage());
         }
     }
 
@@ -267,7 +298,7 @@ final class MusicLocations {
                     Files.copy(in, dest, StandardCopyOption.REPLACE_EXISTING);
                 }
             } catch (IOException e) {
-                System.err.println("[Music] Could not seed " + name + ": " + e.getMessage());
+                LOG.log(System.Logger.Level.WARNING, "[Music] Could not seed {0}: {1}", name, e.getMessage());
             }
         }
     }

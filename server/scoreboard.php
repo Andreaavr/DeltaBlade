@@ -4,7 +4,8 @@
  * Game clients GET without query params and still receive the top 10.
  * The website uses ?page=&limit= for the full list.
  */
-const SCOREBOARD_SECRET = 'DeltaBlade-spoteroxe-hs-7c4e91b2';
+// La clave HMAC se lee del entorno del servidor; nunca se guarda en el repositorio.
+define('SCOREBOARD_SECRET', (string) getenv('DELTABLADE_HS_SECRET'));
 const GAME_TOP = 10;
 const STORE_MAX = 250;
 const PAGE_DEFAULT = 20;
@@ -141,6 +142,10 @@ $token = strtolower(trim((string) ($body['token'] ?? '')));
 
 if ($name === '' || $score < 0 || $score > MAX_SCORE || $wave < 1 || $wave > MAX_WAVE) {
     fail(400, 'fields');
+}
+
+if (SCOREBOARD_SECRET === '') {
+    fail(503, 'secret');
 }
 
 $expected = hash_hmac('sha256', $name . '|' . $score . '|' . $wave, SCOREBOARD_SECRET);

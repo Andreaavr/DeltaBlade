@@ -62,6 +62,8 @@ import java.util.zip.Deflater;
  */
 public class ExplosionEditor extends Application {
 
+    private static final System.Logger LOG = System.getLogger(ExplosionEditor.class.getName());
+
     private static final int PREVIEW_SIZE = 400;
     private static final int HIRES_SCALE = 4;
 
@@ -1267,8 +1269,7 @@ public class ExplosionEditor extends Application {
             System.out.println("Sample explosions exported to: " + explosionsDir.toAbsolutePath());
 
         } catch (Exception e) {
-            System.err.println("Failed to export sample explosions: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(System.Logger.Level.ERROR, "Failed to export sample explosions", e);
         }
     }
 
