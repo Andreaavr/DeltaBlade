@@ -130,10 +130,10 @@ public class EnemyComponent extends Component {
         this.type = type;
         this.waveLevel = Math.max(1, level);
         this.health = type.health;
-        this.entrySpeed = 60 + level * 5;
+        this.entrySpeed = 60.0 + level * 5;
         this.hoverPhase = RANDOM.nextDouble() * Math.PI * 2;
         this.coverPeekWait = 0.7 + RANDOM.nextDouble() * 2.8;
-        this.diveSpeed = 90 + level * 10;
+        this.diveSpeed = 90.0 + level * 10;
         this.minFormationTime = 3.0 + RANDOM.nextDouble() * 2.0;
 
         if (type == EnemyType.BOSS) {
@@ -661,7 +661,7 @@ public class EnemyComponent extends Component {
             }
         }
 
-        double minX = deltablade.GameVars.RAIL_WIDTH + 4;
+        double minX = deltablade.GameVars.RAIL_WIDTH + 4.0;
         double maxX = FXGL.getAppWidth() - entity.getWidth() - deltablade.GameVars.RAIL_WIDTH - 4;
         double peekX = targetX + coverPeekDir * coverPeekDist * ease;
         entity.setX(Math.max(minX, Math.min(maxX, peekX)));
@@ -793,7 +793,7 @@ public class EnemyComponent extends Component {
         double cx = FXGL.getAppWidth() / 2.0;
         double x = cx + (targetX + w / 2.0 - cx) * WaveManager.formationBreath() - w / 2.0
                 + WaveManager.formationSwayX();
-        double minX = deltablade.GameVars.RAIL_WIDTH + 2;
+        double minX = deltablade.GameVars.RAIL_WIDTH + 2.0;
         double maxX = FXGL.getAppWidth() - w - deltablade.GameVars.RAIL_WIDTH - 2;
         return Math.max(minX, Math.min(maxX, x));
     }
@@ -866,7 +866,7 @@ public class EnemyComponent extends Component {
         entity.setY(Math.min(baseY + Math.sin(hoverPhase) * 10, formationCeiling()));
         entity.translateX(type.speed * ufoDir * tpf);
 
-        double minX = deltablade.GameVars.RAIL_WIDTH + 8;
+        double minX = deltablade.GameVars.RAIL_WIDTH + 8.0;
         double maxX = FXGL.getAppWidth() - entity.getWidth() - deltablade.GameVars.RAIL_WIDTH - 8;
         if (entity.getX() <= minX) {
             entity.setX(minX);

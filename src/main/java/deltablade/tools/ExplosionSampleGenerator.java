@@ -532,7 +532,7 @@ public class ExplosionSampleGenerator {
                 int py = icy + dy;
                 if (px < 0 || px >= size || py < 0 || py >= size) continue;
 
-                double dist = Math.sqrt(dx * dx + dy * dy);
+                double dist = Math.sqrt((double) dx * dx + (double) dy * dy);
                 if (dist <= psize / 2) {
                     double falloff = 1.0 - (dist / (psize / 2));
                     falloff = falloff * falloff;

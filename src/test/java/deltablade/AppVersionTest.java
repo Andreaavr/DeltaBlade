@@ -16,7 +16,7 @@ class AppVersionTest {
     @DisplayName("Entonces la versión tiene el formato X.Y.Z")
     void laVersionTieneFormatoSemantico() {
         String version = AppVersion.current();
-        assertTrue(version.matches("\\d+\\.\\d+\\.\\d+.*"),
+        assertTrue(version.matches("\\d++\\.\\d++\\.\\d++.*+"),
                 "La versión debería tener el formato X.Y.Z y es: " + version);
     }
 

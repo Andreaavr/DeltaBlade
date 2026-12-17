@@ -57,7 +57,7 @@ public class ExtraLetterPickupComponent extends Component {
         }
 
         double playableLeft = GameVars.RAIL_WIDTH;
-        double playableRight = FXGL.getAppWidth() - GameVars.RAIL_WIDTH;
+        double playableRight = (double) FXGL.getAppWidth() - GameVars.RAIL_WIDTH;
         double centerX = entity.getX() + 16;
         if (centerX < playableLeft) {
             entity.setX(playableLeft - 16);

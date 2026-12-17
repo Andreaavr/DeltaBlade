@@ -89,7 +89,7 @@ public class ExplosionComponent extends Component {
             currentFrame = newFrame;
             int col = currentFrame % columns;
             int row = currentFrame / columns;
-            imageView.setViewport(new Rectangle2D(col * frameWidth, row * frameHeight, frameWidth, frameHeight));
+            imageView.setViewport(new Rectangle2D((double) col * frameWidth, (double) row * frameHeight, frameWidth, frameHeight));
         }
     }
 }

@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
@@ -34,7 +35,8 @@ public final class HighScoreClient {
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
 
-    private static volatile List<HighScoreStore.Entry> cache;
+    /** Última tabla global descargada (inmutable); se comparte entre el hilo de red y el de JavaFX. */
+    private static final AtomicReference<List<HighScoreStore.Entry>> CACHE = new AtomicReference<>();
     private static final AtomicBoolean SUBMITTING = new AtomicBoolean(false);
 
     /**
@@ -97,7 +99,7 @@ public final class HighScoreClient {
      * @return {@code true} si hay una tabla en caché
      */
     public static boolean hasCache() {
-        return cache != null;
+        return CACHE.get() != null;
     }
 
     /**
@@ -106,7 +108,7 @@ public final class HighScoreClient {
      * @return entradas de la tabla, o una lista vacía si aún no se ha descargado
      */
     public static List<HighScoreStore.Entry> cachedEntries() {
-        List<HighScoreStore.Entry> snapshot = cache;
+        List<HighScoreStore.Entry> snapshot = CACHE.get();
         return snapshot == null ? List.of() : snapshot;
     }
 
@@ -128,7 +130,7 @@ public final class HighScoreClient {
                         parsed = parseEntries(response.body());
                     }
                     if (parsed != null) {
-                        cache = parsed;
+                        CACHE.set(List.copyOf(parsed));
                     }
                     List<HighScoreStore.Entry> result = parsed;
                     Platform.runLater(() -> {
@@ -172,7 +174,7 @@ public final class HighScoreClient {
                         if (error == null && response != null && response.statusCode() == 200) {
                             List<HighScoreStore.Entry> entries = parseEntries(response.body());
                             if (entries != null) {
-                                cache = entries;
+                                CACHE.set(List.copyOf(entries));
                                 result = new SubmitResult(true, parseRank(response.body()), entries);
                             }
                         }

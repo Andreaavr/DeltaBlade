@@ -175,7 +175,10 @@ final class MusicLocations {
                 return null;
             }
             return Path.of(line);
-        } catch (Exception ignored) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (IOException | RuntimeException ignored) {
             return null;
         }
     }

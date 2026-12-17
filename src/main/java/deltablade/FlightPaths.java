@@ -39,7 +39,7 @@ public final class FlightPaths {
     public static List<Point2D> build(Kind kind, boolean mirror) {
         double w = getAppWidth();
         double h = getAppHeight();
-        double left = GameVars.RAIL_WIDTH + 30;
+        double left = GameVars.RAIL_WIDTH + 30.0;
         double right = w - GameVars.RAIL_WIDTH - 30;
         double maxY = h * 0.62;
         List<Point2D> pts = new ArrayList<>();
@@ -130,7 +130,7 @@ public final class FlightPaths {
                 line(pts, cx - 120, cy, w + 60, h * 0.55, 10);
             }
             case ZIGZAG -> {
-                double left = GameVars.RAIL_WIDTH + 30;
+                double left = GameVars.RAIL_WIDTH + 30.0;
                 double right = w - GameVars.RAIL_WIDTH - 30;
                 double y = -40;
                 boolean toRight = true;

@@ -216,7 +216,7 @@ public class ExplosionEditor extends Application {
             "-fx-border-radius: 6;" +
             "-fx-background-radius: 6;"
         );
-        canvasHolder.setMaxSize(PREVIEW_SIZE + 4, PREVIEW_SIZE + 4);
+        canvasHolder.setMaxSize(PREVIEW_SIZE + 4.0, PREVIEW_SIZE + 4.0);
 
         DropShadow shadow = new DropShadow(15, Color.rgb(0, 0, 0, 0.5));
         canvasHolder.setEffect(shadow);
@@ -1169,7 +1169,7 @@ public class ExplosionEditor extends Application {
                 int py = icy + dy;
                 if (px < 0 || px >= size || py < 0 || py >= size) continue;
 
-                double dist = Math.sqrt(dx * dx + dy * dy);
+                double dist = Math.sqrt((double) dx * dx + (double) dy * dy);
                 if (dist <= psize / 2) {
                     double falloff = 1.0 - (dist / (psize / 2));
                     falloff = falloff * falloff;

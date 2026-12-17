@@ -268,7 +268,7 @@ public class MeteorStormGame implements Minigame {
     }
 
     private double hudBarBottom() {
-        return 70 + 220;
+        return 70 + 220.0;
     }
 
     private double holdRatio() {

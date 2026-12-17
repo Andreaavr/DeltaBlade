@@ -16,6 +16,7 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Reproducción de MP3/WAV con JavaSound para que en Linux funcione sin GStreamer.
@@ -26,7 +27,8 @@ final class JavaSoundMusic {
     private static Thread worker;
     private static volatile boolean stopRequested;
     private static volatile double volume = 1.0;
-    private static volatile SourceDataLine line;
+    /** Línea de audio que se está reproduciendo; se comparte entre el hilo del juego y el de la música. */
+    private static final AtomicReference<SourceDataLine> LINE = new AtomicReference<>();
     private static volatile boolean playing;
 
     private JavaSoundMusic() {}
@@ -37,7 +39,7 @@ final class JavaSoundMusic {
 
     static void setVolume(double value) {
         volume = Math.max(0.0, Math.min(1.0, value));
-        SourceDataLine current = line;
+        SourceDataLine current = LINE.get();
         if (current != null) {
             applyGain(current, volume);
         }
@@ -45,7 +47,7 @@ final class JavaSoundMusic {
 
     static void stop() {
         stopRequested = true;
-        SourceDataLine current = line;
+        SourceDataLine current = LINE.get();
         if (current != null) {
             try {
                 current.stop();
@@ -54,7 +56,7 @@ final class JavaSoundMusic {
             } catch (Exception ignored) {
             }
         }
-        line = null;
+        LINE.set(null);
         playing = false;
         Thread thread = worker;
         if (thread != null && thread != Thread.currentThread()) {
@@ -108,7 +110,7 @@ final class JavaSoundMusic {
             }
         } finally {
             playing = false;
-            line = null;
+            LINE.set(null);
         }
     }
 
@@ -152,7 +154,7 @@ final class JavaSoundMusic {
             try (AudioInputStream decoded = AudioSystem.getAudioInputStream(pcm, source);
                  SourceDataLine out = openLine(pcm)) {
                 if (bind) {
-                    line = out;
+                    LINE.set(out);
                 }
                 applyGain(out, gain);
                 out.start();
@@ -166,7 +168,7 @@ final class JavaSoundMusic {
                 }
             } finally {
                 if (bind) {
-                    line = null;
+                    LINE.set(null);
                 }
             }
         }
@@ -193,7 +195,7 @@ final class JavaSoundMusic {
                             false);
                     out = openLine(format);
                     if (bind) {
-                        line = out;
+                        LINE.set(out);
                     }
                     applyGain(out, gain);
                     out.start();
@@ -212,7 +214,7 @@ final class JavaSoundMusic {
                 }
             }
             if (bind) {
-                line = null;
+                LINE.set(null);
             }
             try {
                 bitstream.close();
