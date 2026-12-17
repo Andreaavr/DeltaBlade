@@ -1004,16 +1004,16 @@ public class DeltaBladeFactory implements EntityFactory {
         railGroup.getChildren().add(rail);
 
         for (int y = 18; y < height - 18; y += 36) {
-            Rectangle seam = new Rectangle(width - 10, 1);
+            Rectangle seam = new Rectangle(width - 10.0, 1);
             seam.setFill(Color.rgb(10, 12, 18, 0.7));
             seam.setX(5);
             seam.setY(y);
             railGroup.getChildren().add(seam);
 
-            Rectangle seamHi = new Rectangle(width - 10, 1);
+            Rectangle seamHi = new Rectangle(width - 10.0, 1);
             seamHi.setFill(Color.rgb(140, 160, 190, 0.18));
             seamHi.setX(5);
-            seamHi.setY(y + 1);
+            seamHi.setY(y + 1.0);
             railGroup.getChildren().add(seamHi);
         }
 
@@ -1035,7 +1035,7 @@ public class DeltaBladeFactory implements EntityFactory {
         railGroup.getChildren().add(capTop);
 
         Rectangle capBottom = new Rectangle(width, 14);
-        capBottom.setY(height - 14);
+        capBottom.setY(height - 14.0);
         capBottom.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, Color.rgb(28, 34, 46)),
                 new Stop(1, Color.rgb(90, 110, 140))));
@@ -1046,7 +1046,7 @@ public class DeltaBladeFactory implements EntityFactory {
         outerEdge.setX(isLeft ? 0 : width - 2);
         railGroup.getChildren().add(outerEdge);
 
-        Rectangle energy = new Rectangle(3, height - 28);
+        Rectangle energy = new Rectangle(3, height - 28.0);
         energy.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, Color.rgb(40, 220, 255, 0.15)),
                 new Stop(0.5, Color.CYAN),

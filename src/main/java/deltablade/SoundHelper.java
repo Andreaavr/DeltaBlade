@@ -12,9 +12,11 @@ import javax.sound.sampled.LineUnavailableException;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -48,7 +50,31 @@ public final class SoundHelper {
     private static final Map<String, List<Clip>> VOICES = new ConcurrentHashMap<>();
     private static volatile double previewVolume = -1;
 
-    private record Sample(AudioFormat format, byte[] pcm) {}
+    /**
+     * Sonido ya decodificado: formato de audio y muestras PCM.
+     * Se redefinen equals, hashCode y toString para que tengan en cuenta el contenido del array.
+     *
+     * @param format formato de audio
+     * @param pcm muestras PCM
+     */
+    private record Sample(AudioFormat format, byte[] pcm) {
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Sample(AudioFormat otherFormat, byte[] otherPcm)
+                    && Objects.equals(format, otherFormat)
+                    && Arrays.equals(pcm, otherPcm);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * Objects.hashCode(format) + Arrays.hashCode(pcm);
+        }
+
+        @Override
+        public String toString() {
+            return "Sample[format=" + format + ", pcm=" + (pcm == null ? 0 : pcm.length) + " bytes]";
+        }
+    }
 
     private SoundHelper() {}
 

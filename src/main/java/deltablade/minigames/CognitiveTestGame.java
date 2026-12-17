@@ -107,7 +107,7 @@ public class CognitiveTestGame implements Minigame {
             rows = 6;
         }
 
-        timeLeft = 30 + (cols - 4) * 7;
+        timeLeft = 30.0 + (cols - 4) * 7;
         buildGrid();
         host.displayBanner(I18n.tr("cognitive.title"), Color.CYAN, 1.6);
     }

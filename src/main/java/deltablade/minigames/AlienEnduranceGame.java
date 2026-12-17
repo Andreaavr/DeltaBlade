@@ -444,7 +444,7 @@ public class AlienEnduranceGame implements Minigame {
 
     private void buildPanel(List<String[]> rows, int bestSecs) {
         double w = 380;
-        double h = 120 + rows.size() * 24 + 70;
+        double h = 120 + rows.size() * 24 + 70.0;
         double x = getAppWidth() / 2.0 - w / 2;
         double y = getAppHeight() / 2.0 - h / 2;
         Rectangle bg = new Rectangle(x, y, w, h);
@@ -659,7 +659,7 @@ public class AlienEnduranceGame implements Minigame {
         double w = getAppWidth();
         double exitX = last.getX() < w / 2 ? 0 : w;
         out.add(new Point2D((last.getX() + exitX) / 2, last.getY() + 160));
-        out.add(new Point2D(exitX, getAppHeight() + 80));
+        out.add(new Point2D(exitX, getAppHeight() + 80.0));
         return out;
     }
 
@@ -920,7 +920,7 @@ public class AlienEnduranceGame implements Minigame {
                 List<Point2D> path = new ArrayList<>();
                 path.add(new Point2D(a.x, a.y));
                 path.add(new Point2D(a.x + (rng.nextBoolean() ? 160 : -160), a.y + 120));
-                path.add(new Point2D(playerX(), getAppHeight() + 80));
+                path.add(new Point2D(playerX(), getAppHeight() + 80.0));
                 spawnGroupOnPath(0, path, 3, 200, true);
             }
         }

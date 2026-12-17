@@ -840,7 +840,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         spawn("sideRail", new com.almasb.fxgl.entity.SpawnData(0, 0)
                 .put("height", getAppHeight())
                 .put("isLeft", true));
-        spawn("sideRail", new com.almasb.fxgl.entity.SpawnData(getAppWidth() - GameVars.RAIL_WIDTH, 0)
+        spawn("sideRail", new com.almasb.fxgl.entity.SpawnData((double) getAppWidth() - GameVars.RAIL_WIDTH, 0)
                 .put("height", getAppHeight())
                 .put("isLeft", false));
     }
@@ -876,7 +876,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
     }
 
     private void spawnPlayer() {
-        player = spawn("player", getAppWidth() / 2 - 20, getAppHeight() - 60);
+        player = spawn("player", getAppWidth() / 2.0 - 20, getAppHeight() - 60.0);
     }
 
     private void startGetReady() {
@@ -1049,7 +1049,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         Group popup = new Group(text);
         popup.setMouseTransparent(true);
         popup.setTranslateX(getAppWidth() / 2.0);
-        popup.setTranslateY(170 + (scorePopupSeq % 3) * 22);
+        popup.setTranslateY(170.0 + (scorePopupSeq % 3) * 22);
         popup.setScaleX(0.45);
         popup.setScaleY(0.45);
         scorePopupSeq++;
@@ -1479,7 +1479,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
     }
 
     private void spawnFlashOverlay() {
-        Rectangle flash = new Rectangle(getAppWidth() + 40, getAppHeight() + 40);
+        Rectangle flash = new Rectangle(getAppWidth() + 40.0, getAppHeight() + 40.0);
         flash.setFill(Color.rgb(255, 220, 180, 0.10));
         flash.setMouseTransparent(true);
 
@@ -3692,7 +3692,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         double ax = around.getX() + around.getWidth() / 2.0;
         double ay = around.getY() + around.getHeight() / 2.0;
         Entity best = null;
-        double bestD = 90 * 90;
+        double bestD = 90 * 90.0;
         for (Entity meteor : getGameWorld().getEntitiesByType(EntityType.METEOR)) {
             if (!meteor.isActive()) {
                 continue;
@@ -3728,7 +3728,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
             return;
         }
         meteorMissileCooldown = GameVars.METEOR_MISSILE_GAP;
-        double left = GameVars.RAIL_WIDTH + 16;
+        double left = GameVars.RAIL_WIDTH + 16.0;
         double span = Math.max(40, getAppWidth() - 2.0 * GameVars.RAIL_WIDTH - 48);
         double x = left + RANDOM.nextDouble() * span;
         spawn("missilePickup", x, -28);
@@ -4016,7 +4016,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
 
     @Override
     public double playRight() {
-        return getAppWidth() - GameVars.RAIL_WIDTH;
+        return (double) getAppWidth() - GameVars.RAIL_WIDTH;
     }
 
     @Override
@@ -4261,7 +4261,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
 
         for (int i = 0; i < 5; i++) {
             char letter = GameVars.EXTRA_LETTERS[i];
-            Group letterGroup = createAnimatedLetterSlot(letter, i, xOffset + 22, extraY + i * letterSpacing);
+            Group letterGroup = createAnimatedLetterSlot(letter, i, xOffset + 22.0, extraY + (double) i * letterSpacing);
             extraLetterGroups[i] = letterGroup;
 
             final int idx = i;
@@ -4282,7 +4282,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         ammoLabelB.setFont(Font.font("Monospace", FontWeight.BOLD, 11));
         ammoLabelB.setFill(Color.DEEPSKYBLUE);
         ammoLabelB.setTranslateX(xOffset);
-        ammoLabelB.setTranslateY(barsY + barHeight);
+        ammoLabelB.setTranslateY((double) barsY + barHeight);
         getGameScene().addUINode(ammoLabelB);
 
         Rectangle ammoBarBg = createBarBackground(xOffset + labelOffset, barsY, barWidth, barHeight);
@@ -4294,7 +4294,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         weaponLabelW.setFont(Font.font("Monospace", FontWeight.BOLD, 11));
         weaponLabelW.setFill(Color.ORANGE);
         weaponLabelW.setTranslateX(xOffset);
-        weaponLabelW.setTranslateY(barsY + barSpacing + barHeight);
+        weaponLabelW.setTranslateY((double) barsY + barSpacing + barHeight);
         getGameScene().addUINode(weaponLabelW);
 
         Rectangle weaponBarBg = createBarBackground(xOffset + labelOffset, barsY + barSpacing, barWidth, barHeight);
@@ -4312,21 +4312,21 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         timeLabelT.setFont(Font.font("Monospace", FontWeight.BOLD, 11));
         timeLabelT.setFill(Color.LIMEGREEN);
         timeLabelT.setTranslateX(xOffset);
-        timeLabelT.setTranslateY(timeBlockY + 10);
+        timeLabelT.setTranslateY(timeBlockY + 10.0);
         getGameScene().addUINode(timeLabelT);
         timeLabelNode = timeLabelT;
 
         extraTimeMaxText = new Text(String.valueOf(extraTimeMax));
         extraTimeMaxText.setFont(Font.font("Monospace", FontWeight.BOLD, 11));
         extraTimeMaxText.setFill(Color.LIMEGREEN);
-        extraTimeMaxText.setTranslateX(xOffset + labelOffset);
-        extraTimeMaxText.setTranslateY(timeBlockY + 10);
+        extraTimeMaxText.setTranslateX((double) xOffset + labelOffset);
+        extraTimeMaxText.setTranslateY(timeBlockY + 10.0);
         extraTimeMaxText.setEffect(new DropShadow(2, Color.BLACK));
         getGameScene().addUINode(extraTimeMaxText);
 
         timeBarBg = createBarBackground(xOffset, timeBlockY + 13, railWidth - 10, barHeight);
         extraTimeBar = createStatusBar(xOffset + 1, timeBlockY + 14, railWidth - 12, barHeight - 2, Color.LIME);
-        extraTimeBarMaxWidth = railWidth - 12;
+        extraTimeBarMaxWidth = railWidth - 12.0;
         getGameScene().addUINode(timeBarBg);
         getGameScene().addUINode(extraTimeBar);
 
@@ -4334,7 +4334,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         double dotRadius = 4.4;
         double dotGapX = 16;
         double dotGapY = 13;
-        double dotStartX = xOffset + 10;
+        double dotStartX = xOffset + 10.0;
         for (int i = 0; i < GameVars.RANK_COLOR_COUNT; i++) {
             int col = i % 3;
             int row = i / 3;
@@ -4349,7 +4349,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         rankTitleText = new Text();
         rankTitleText.setFont(Font.font("Monospace", FontWeight.BOLD, 8));
         rankTitleText.setFill(Color.GOLD);
-        rankTitleText.setWrappingWidth(railWidth - 8);
+        rankTitleText.setWrappingWidth(railWidth - 8.0);
         rankTitleText.setTranslateX(xOffset);
         rankTitleText.setTranslateY(rankY + dotGapY + 14);
         getGameScene().addUINode(rankTitleText);
@@ -4366,7 +4366,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         shieldHudText = new Text("0");
         shieldHudText.setFont(Font.font("Monospace", FontWeight.BOLD, 11));
         shieldHudText.setFill(Color.rgb(60, 80, 90));
-        shieldHudText.setTranslateX(xOffset + 14);
+        shieldHudText.setTranslateX(xOffset + 14.0);
         shieldHudText.setTranslateY(shieldY);
         shieldHudText.setEffect(new DropShadow(2, Color.BLACK));
         getGameScene().addUINode(shieldHudText);
@@ -4386,8 +4386,8 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         autoLampText = new Text(I18n.tr("hud.auto"));
         autoLampText.setFont(Font.font("Monospace", FontWeight.BOLD, 8));
         autoLampText.setFill(Color.rgb(60, 60, 60));
-        autoLampText.setTranslateX(xOffset + 13);
-        autoLampText.setTranslateY(autoY + 8);
+        autoLampText.setTranslateX(xOffset + 13.0);
+        autoLampText.setTranslateY(autoY + 8.0);
         getGameScene().addUINode(autoLampText);
 
         int moneyY = autoY + 28;
@@ -4429,8 +4429,8 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         for (int i = 0; i < 4; i++) {
             int col = i % 2;
             int row = i / 2;
-            double cx = xOffset + 4 + col * 30;
-            double cy = legendY + row * 16;
+            double cx = xOffset + 4.0 + col * 30;
+            double cy = legendY + row * 16.0;
             Circle dot = new Circle(3.4);
             dot.setFill(legendColors[i]);
             dot.setCenterX(cx);
@@ -4477,14 +4477,14 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         Text scoreCaption = new Text(I18n.tr("hud.score"));
         scoreCaption.setFont(Font.font("Monospace", FontWeight.BOLD, 9));
         scoreCaption.setFill(Color.rgb(90, 210, 240));
-        scoreCaption.setTranslateX(playX + 12);
+        scoreCaption.setTranslateX(playX + 12.0);
         scoreCaption.setTranslateY(16);
         getGameScene().addUINode(scoreCaption);
 
         Text scoreLabel = new Text();
         scoreLabel.setFont(Font.font("Monospace", FontWeight.BOLD, 20));
         scoreLabel.setFill(Color.WHITE);
-        scoreLabel.setTranslateX(playX + 12);
+        scoreLabel.setTranslateX(playX + 12.0);
         scoreLabel.setTranslateY(36);
         scoreLabel.textProperty().bind(getip(GameVars.SCORE).asString("%06d"));
         DropShadow scoreGlow = new DropShadow(12, Color.CYAN);
@@ -4508,14 +4508,14 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         Text comboCaption = new Text(I18n.tr("hud.combo"));
         comboCaption.setFont(Font.font("Monospace", FontWeight.BOLD, 8));
         comboCaption.setFill(Color.rgb(255, 170, 60));
-        comboCaption.setTranslateX(comboX + 8);
+        comboCaption.setTranslateX(comboX + 8.0);
         comboCaption.setTranslateY(19);
         getGameScene().addUINode(comboCaption);
 
         Text comboLabel = new Text();
         comboLabel.setFont(Font.font("Monospace", FontWeight.BOLD, 16));
         comboLabel.setFill(Color.rgb(255, 200, 90));
-        comboLabel.setTranslateX(comboX + 52);
+        comboLabel.setTranslateX(comboX + 52.0);
         comboLabel.setTranslateY(31);
         comboLabel.textProperty().bind(getip(GameVars.SQUAD_COMBOS).asString("x%d"));
         DropShadow comboGlow = new DropShadow(10, Color.ORANGE);
@@ -4539,14 +4539,14 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         Text waveCaption = new Text(I18n.tr("hud.wave"));
         waveCaption.setFont(Font.font("Monospace", FontWeight.BOLD, 8));
         waveCaption.setFill(Color.rgb(255, 210, 70));
-        waveCaption.setTranslateX(waveX + 8);
+        waveCaption.setTranslateX(waveX + 8.0);
         waveCaption.setTranslateY(19);
         getGameScene().addUINode(waveCaption);
 
         Text levelLabel = new Text();
         levelLabel.setFont(Font.font("Monospace", FontWeight.BOLD, 16));
         levelLabel.setFill(Color.rgb(255, 230, 120));
-        levelLabel.setTranslateX(waveX + 44);
+        levelLabel.setTranslateX(waveX + 44.0);
         levelLabel.setTranslateY(31);
         levelLabel.textProperty().bind(getip(GameVars.LEVEL).asString("%02d"));
         DropShadow waveGlow = new DropShadow(10, Color.GOLD);
@@ -4558,7 +4558,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
         livesLabel.setFont(Font.font("Monospace", FontWeight.BOLD, 16));
         livesLabel.setFill(Color.LIMEGREEN);
         livesLabel.setTranslateX(xOffset);
-        livesLabel.setTranslateY(getAppHeight() - 20);
+        livesLabel.setTranslateY(getAppHeight() - 20.0);
         livesLabel.textProperty().bind(getip(GameVars.LIVES).asString("\u2665 %d"));
 
         DropShadow livesShadow = new DropShadow(3, Color.BLACK);
@@ -4645,7 +4645,7 @@ public class DeltaBladeApp extends GameApplication implements MinigameHost {
                 new KeyValue(flipWrapper.scaleXProperty(), 1.0))
         );
         flipTimeline.setCycleCount(Animation.INDEFINITE);
-        flipTimeline.setDelay(Duration.millis(index * 400));
+        flipTimeline.setDelay(Duration.millis(index * 400.0));
         flipTimeline.play();
         extraLetterAnimations.add(flipTimeline);
     }

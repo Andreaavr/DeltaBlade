@@ -328,8 +328,8 @@ public class WaveManager {
     }
 
     private void generatePearlSlots(int count) {
-        double left = GameVars.RAIL_WIDTH + 24;
-        double right = getAppWidth() - GameVars.RAIL_WIDTH - 24;
+        double left = GameVars.RAIL_WIDTH + 24.0;
+        double right = getAppWidth() - GameVars.RAIL_WIDTH - 24.0;
         double width = right - left;
         int rows = count > 20 ? 3 : 2;
         int perRow = (int) Math.ceil(count / (double) rows);
@@ -340,7 +340,7 @@ public class WaveManager {
         for (int row = 0; row < rows && created < count; row++) {
             int inRow = Math.min(perRow, count - created);
             double rowStart = startX + (perRow - inRow) * gap / 2.0;
-            double y = clampFormationY(52 + row * 50);
+            double y = clampFormationY(52.0 + row * 50);
             for (int col = 0; col < inRow; col++) {
                 formationSlots.add(new Point2D(rowStart + col * gap, y));
                 created++;
@@ -367,7 +367,8 @@ public class WaveManager {
         double spacing = 70;
         double escortY = clampFormationY(50 + size + 10);
         for (int i = 0; i < escortCount; i++) {
-            double offset = (i % 2 == 0 ? -1 : 1) * spacing * ((i / 2) + 1);
+            int pair = i / 2 + 1;
+            double offset = (i % 2 == 0 ? -1 : 1) * spacing * pair;
             formationSlots.add(new Point2D(getAppWidth() / 2.0 - 24 + offset, escortY));
         }
 
@@ -407,7 +408,7 @@ public class WaveManager {
         List<double[]> rocks = coverMeteorLayout();
         for (int i = 0; i < rocks.size(); i++) {
             double[] rock = rocks.get(i);
-            double spin = (i % 2 == 0 ? -1 : 1) * (6 + i * 2);
+            double spin = (i % 2 == 0 ? -1.0 : 1.0) * (6 + i * 2);
             spawn("coverMeteor", new SpawnData(rock[1], rock[2])
                     .put("variant", (int) rock[0])
                     .put("scale", rock[5])
@@ -417,7 +418,7 @@ public class WaveManager {
 
     /** variante, x, y, ancho, alto, escala, cx, cy */
     private List<double[]> coverMeteorLayout() {
-        double left = GameVars.RAIL_WIDTH + 18;
+        double left = GameVars.RAIL_WIDTH + 18.0;
         double playW = getAppWidth() - 2.0 * GameVars.RAIL_WIDTH - 36;
         double playH = getAppHeight();
         // variante, nx, ny, escala: el grupo se sitúa en mitad del campo para que las naves puedan esconderse detrás
@@ -461,8 +462,8 @@ public class WaveManager {
     }
 
     private void placeFlythroughSlots(int total, double startY, double spacingY) {
-        double playableLeft = GameVars.RAIL_WIDTH + 50;
-        double playableWidth = getAppWidth() - 2 * GameVars.RAIL_WIDTH - 100;
+        double playableLeft = GameVars.RAIL_WIDTH + 50.0;
+        double playableWidth = getAppWidth() - 2 * GameVars.RAIL_WIDTH - 100.0;
         int cols = 4;
         for (int i = 0; i < total; i++) {
             int col = i % cols;
@@ -474,8 +475,8 @@ public class WaveManager {
     }
 
     private void generateFormationSlots(FormationType type, int targetCount) {
-        double playableLeft = GameVars.RAIL_WIDTH + 40;
-        double playableRight = getAppWidth() - GameVars.RAIL_WIDTH - 40;
+        double playableLeft = GameVars.RAIL_WIDTH + 40.0;
+        double playableRight = getAppWidth() - GameVars.RAIL_WIDTH - 40.0;
         double playableWidth = playableRight - playableLeft;
         double minGap = 96;
 
@@ -486,7 +487,7 @@ public class WaveManager {
                 int created = 0;
                 for (int row = 0; row < rows && created < targetCount; row++) {
                     int inThisRow = Math.min(perRow, targetCount - created);
-                    addSpreadRow(playableLeft, playableWidth, inThisRow, clampFormationY(56 + row * 72));
+                    addSpreadRow(playableLeft, playableWidth, inThisRow, clampFormationY(56.0 + row * 72));
                     created += inThisRow;
                 }
             }
@@ -548,7 +549,7 @@ public class WaveManager {
                 for (int row = 0; row < rows && created < targetCount; row++) {
                     int inThisRow = Math.min(perRow, targetCount - created);
                     double inset = (row % 2 == 1) ? minGap * 0.35 : 0;
-                    addSpreadRow(playableLeft + inset, playableWidth - inset * 2, inThisRow, clampFormationY(56 + row * 72));
+                    addSpreadRow(playableLeft + inset, playableWidth - inset * 2, inThisRow, clampFormationY(56.0 + row * 72));
                     created += inThisRow;
                 }
             }
@@ -738,7 +739,7 @@ public class WaveManager {
             if (path.flight != null) {
                 startY = path.startY;
             } else if (currentWaveType == WaveType.PEARL) {
-                double trail = pairIndex * 44;
+                double trail = pairIndex * 44.0;
                 startY = path.type == EntryPath.Type.FROM_BELOW ? path.startY + trail : path.startY - trail;
             } else {
                 startY = path.startY + (path.type == EntryPath.Type.FROM_BELOW ? -index * 18 : index * 18);
@@ -812,10 +813,10 @@ public class WaveManager {
             case BOSS -> new EntryPath(getAppWidth() / 2.0, -80, EntryPath.Type.FROM_TOP_SPLIT);
             case KAMIKAZE -> {
                 boolean fromLeft = squadIndex % 2 == 0;
-                double y = 50 + (squadIndex % 3) * 30;
+                double y = 50.0 + (squadIndex % 3) * 30;
                 yield fromLeft
                     ? new EntryPath(-50, y, EntryPath.Type.FROM_LEFT_CURVE)
-                    : new EntryPath(getAppWidth() + 50, y, EntryPath.Type.FROM_RIGHT_CURVE);
+                    : new EntryPath(getAppWidth() + 50.0, y, EntryPath.Type.FROM_RIGHT_CURVE);
             }
         };
     }
@@ -825,8 +826,8 @@ public class WaveManager {
         double playable = getAppWidth() - 2.0 * GameVars.RAIL_WIDTH;
         int pattern = Math.floorMod(currentLevel + squadIndex, 3);
         return switch (pattern) {
-            case 0 -> new EntryPath(mid, getAppHeight() + 8, EntryPath.Type.FROM_BELOW, 46, true);
-            case 1 -> new EntryPath(mid, getAppHeight() + 8, EntryPath.Type.FROM_BELOW, playable * 0.56, true);
+            case 0 -> new EntryPath(mid, getAppHeight() + 8.0, EntryPath.Type.FROM_BELOW, 46, true);
+            case 1 -> new EntryPath(mid, getAppHeight() + 8.0, EntryPath.Type.FROM_BELOW, playable * 0.56, true);
             default -> new EntryPath(mid, -40, EntryPath.Type.FROM_CENTER, 46, true);
         };
     }
@@ -840,14 +841,14 @@ public class WaveManager {
         }
         return switch (Math.floorMod(squadIndex + currentLevel, 4)) {
             case 0 -> new EntryPath(-50, 100, EntryPath.Type.FROM_LEFT_CURVE);
-            case 1 -> new EntryPath(getAppWidth() + 50, 100, EntryPath.Type.FROM_RIGHT_CURVE);
+            case 1 -> new EntryPath(getAppWidth() + 50.0, 100, EntryPath.Type.FROM_RIGHT_CURVE);
             case 2 -> new EntryPath(getAppWidth() / 2.0, -50, EntryPath.Type.FROM_CENTER);
             default -> {
                 boolean left = squadIndex % 2 == 0;
                 double x = left
                         ? GameVars.RAIL_WIDTH + 16
                         : getAppWidth() - GameVars.RAIL_WIDTH - 64;
-                yield new EntryPath(x, getAppHeight() + 40, EntryPath.Type.FROM_BELOW);
+                yield new EntryPath(x, getAppHeight() + 40.0, EntryPath.Type.FROM_BELOW);
             }
         };
     }

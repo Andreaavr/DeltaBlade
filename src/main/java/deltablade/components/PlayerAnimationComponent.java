@@ -110,7 +110,7 @@ public class PlayerAnimationComponent extends Component {
         applyRange(currentState);
         elapsed = 0;
         currentFrame = frameMin;
-        imageView.setViewport(new Rectangle2D(currentFrame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT));
+        imageView.setViewport(new Rectangle2D((double) currentFrame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT));
     }
 
     /**
@@ -131,7 +131,7 @@ public class PlayerAnimationComponent extends Component {
         applyRange(newState);
         elapsed = 0;
         currentFrame = frameMin;
-        imageView.setViewport(new Rectangle2D(currentFrame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT));
+        imageView.setViewport(new Rectangle2D((double) currentFrame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT));
     }
 
     /**
@@ -192,7 +192,7 @@ public class PlayerAnimationComponent extends Component {
 
         if (newFrame != currentFrame) {
             currentFrame = newFrame;
-            imageView.setViewport(new Rectangle2D(currentFrame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT));
+            imageView.setViewport(new Rectangle2D((double) currentFrame * FRAME_WIDTH, 0, FRAME_WIDTH, FRAME_HEIGHT));
         }
     }
 
