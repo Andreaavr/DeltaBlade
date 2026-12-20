@@ -197,22 +197,12 @@
                     <redirectTestOutputToFile>true</redirectTestOutputToFile>
                 </configuration>
             </plugin>
-            <!-- verify: cobertura de los tests con JaCoCo (mínimo 70 % de líneas) -->
+            <!-- verify: cobertura de los tests con JaCoCo.
+                 El informe mide todo el código; la regla del 70 % de líneas solo se aplica a la lógica del juego -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>${jacoco-maven-plugin.version}</version>
-                <configuration>
-                    <!-- Solo se mide la lógica del juego; la interfaz FXGL/JavaFX necesita pantalla y no se prueba con tests unitarios -->
-                    <includes>
-                        <include>deltablade/AppVersion*</include>
-                        <include>deltablade/GameVars*</include>
-                        <include>deltablade/HighScoreStore*</include>
-                        <include>deltablade/RankNames*</include>
-                        <include>deltablade/ShopItem*</include>
-                        <include>deltablade/ShopWeapon*</include>
-                    </includes>
-                </configuration>
                 <executions>
                     <execution>
                         <id>prepare-agent</id>
@@ -234,6 +224,15 @@
                             <goal>check</goal>
                         </goals>
                         <configuration>
+                            <!-- La regla solo se aplica a la lógica; la interfaz FXGL/JavaFX necesita pantalla y no se prueba con tests unitarios -->
+                            <includes>
+                                <include>deltablade/AppVersion*</include>
+                                <include>deltablade/GameVars*</include>
+                                <include>deltablade/HighScoreStore*</include>
+                                <include>deltablade/RankNames*</include>
+                                <include>deltablade/ShopItem*</include>
+                                <include>deltablade/ShopWeapon*</include>
+                            </includes>
                             <rules>
                                 <rule>
                                     <element>BUNDLE</element>
