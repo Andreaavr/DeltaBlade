@@ -1,5 +1,6 @@
 package deltablade;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
@@ -40,7 +41,7 @@ public final class AppVersion {
             properties.load(in);
             String version = properties.getProperty("version", FALLBACK).trim();
             return version.isEmpty() || version.contains("${") ? FALLBACK : version;
-        } catch (Exception e) {
+        } catch (IOException | IllegalArgumentException e) {
             return FALLBACK;
         }
     }
