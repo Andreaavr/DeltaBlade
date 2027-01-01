@@ -213,7 +213,7 @@ El workflow **Pipeline CI/CD** (`.github/workflows/pipeline.yml`) llama en orden
 | 2. SonarQube | `sonar.yml` | Análisis en el SonarQube local | — |
 | 3. OWASP Dependency-Check | `dependency-check.yml` | Vulnerabilidades conocidas en las dependencias (falla con CVSS ≥ 7) | `informe-owasp` |
 | 4. Javadoc | `javadoc.yml` | Genera el Javadoc y lo publica en GitHub Pages | `github-pages` |
-| 5. JAR e imagen Docker | `jar-docker.yml` | JAR ejecutable (Linux) e imagen Docker | `DeltaBlade-jar-linux`, `DeltaBlade-docker` |
+| 5. JAR e imagen Docker | `jar-docker.yml` | JAR ejecutable (Linux) e imagen Docker, analizada con Trivy | `DeltaBlade-jar-linux`, `DeltaBlade-docker`, `informe-trivy` |
 | 6. Instaladores nativos | `package.yml` | Instaladores para macOS, Windows y Linux | `DeltaBlade-mac-aarch64`, `DeltaBlade-win-x64`, `DeltaBlade-linux-x64` |
 | 7. GitHub Packages | `publish.yml` | Publica el JAR en el repositorio Maven con `mvn deploy` | Paquete `deltablade:deltablade` |
 
@@ -226,14 +226,28 @@ El resultado y los artefactos se ven en la pestaña **Actions**.
 | 2. SonarQube | — | ✅ | — | — | ✅ |
 | 3. OWASP Dependency-Check | — | Si cambia el `pom.xml` | — | ✅ | ✅ |
 | 4. Javadoc | — | ✅ | — | — | ✅ |
-| 5. JAR e imagen Docker | — | ✅ | ✅ | — | ✅ |
+| 5. JAR e imagen Docker (con Trivy) | — | ✅ | ✅ | ✅ | ✅ |
 | 6. Instaladores nativos | — | — | ✅ y se crea la release | — | ✅ |
 | 7. GitHub Packages | — | — | ✅ | — | — |
 | CodeQL (workflow aparte) | ✅ | ✅ | — | ✅ | — |
 
 - Si un push o una pull request **solo cambia documentación** (`*.md` o `docs/`), no se ejecuta nada.
-- El análisis semanal de OWASP se ejecuta los lunes a las 6:23 UTC, y el de CodeQL, los miércoles a las 6:41 UTC.
+- Análisis semanales: OWASP, los lunes a las 6:23 UTC; CodeQL, los miércoles a las 6:41; imagen Docker con Trivy, los viernes a las 6:17.
 - Cualquier etapa, salvo la 7, se puede lanzar suelta desde **Actions**, eligiendo su workflow y pulsando **Run workflow**.
+
+### Controles de calidad y seguridad
+| Control | Herramienta | Cuándo | Falla si… | Dónde se ve |
+|---|---|---|---|---|
+| Cobertura | JaCoCo | Cada push y pull request | Las clases de lógica bajan del 70 % de líneas | Artefacto `informe-jacoco` |
+| Estilo | Checkstyle | Cada push y pull request | Hay algún incumplimiento | Registro del workflow |
+| Código fuente | PMD | Cada push y pull request | Hay avisos de prioridad 1 o 2 | Artefacto `informe-pmd` |
+| Bytecode | SpotBugs | Cada push y pull request | Hay avisos sin evaluar | Artefacto `informe-spotbugs` |
+| Seguridad del código (SAST) | CodeQL | Cada push y pull request, y cada semana | — | [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning) |
+| Calidad global | SonarQube | Push a `main` | — | SonarQube local |
+| Dependencias | OWASP Dependency-Check | Si cambia el `pom.xml` en `main`, y cada semana | Alguna vulnerabilidad tiene CVSS ≥ 7 | Artefacto `informe-owasp` |
+| Imagen Docker | Trivy | Al generar la imagen, y cada semana | — | [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning) y artefacto `informe-trivy` |
+
+Los cuatro primeros forman el *quality gate* de Maven: se comprueban con `mvn verify`, también en local. La evaluación de los resultados está en [docs/analisis-estatico.md](docs/analisis-estatico.md).
 
 ### Análisis de seguridad con CodeQL
 El workflow **CodeQL** (`.github/workflows/codeql.yml`) busca vulnerabilidades en el código Java (SAST). Los resultados se publican en [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning).
@@ -629,7 +643,7 @@ The **Pipeline CI/CD** workflow (`.github/workflows/pipeline.yml`) calls the oth
 | 2. SonarQube | `sonar.yml` | Analysis on the local SonarQube server | — |
 | 3. OWASP Dependency-Check | `dependency-check.yml` | Known vulnerabilities in dependencies (fails with CVSS ≥ 7) | `informe-owasp` |
 | 4. Javadoc | `javadoc.yml` | Generates the Javadoc and publishes it to GitHub Pages | `github-pages` |
-| 5. JAR and Docker image | `jar-docker.yml` | Executable JAR (Linux) and Docker image | `DeltaBlade-jar-linux`, `DeltaBlade-docker` |
+| 5. JAR and Docker image | `jar-docker.yml` | Executable JAR (Linux) and Docker image, scanned with Trivy | `DeltaBlade-jar-linux`, `DeltaBlade-docker`, `informe-trivy` |
 | 6. Native installers | `package.yml` | Installers for macOS, Windows and Linux | `DeltaBlade-mac-aarch64`, `DeltaBlade-win-x64`, `DeltaBlade-linux-x64` |
 | 7. GitHub Packages | `publish.yml` | Publishes the JAR to the Maven repository with `mvn deploy` | `deltablade:deltablade` package |
 
@@ -642,14 +656,28 @@ Results and artifacts are in the **Actions** tab.
 | 2. SonarQube | — | ✅ | — | — | ✅ |
 | 3. OWASP Dependency-Check | — | If `pom.xml` changes | — | ✅ | ✅ |
 | 4. Javadoc | — | ✅ | — | — | ✅ |
-| 5. JAR and Docker image | — | ✅ | ✅ | — | ✅ |
+| 5. JAR and Docker image (with Trivy) | — | ✅ | ✅ | ✅ | ✅ |
 | 6. Native installers | — | — | ✅ and the release is created | — | ✅ |
 | 7. GitHub Packages | — | — | ✅ | — | — |
 | CodeQL (separate workflow) | ✅ | ✅ | — | ✅ | — |
 
 - If a push or pull request **only changes documentation** (`*.md` or `docs/`), nothing runs.
-- The weekly OWASP analysis runs on Mondays at 6:23 UTC, and the CodeQL one on Wednesdays at 6:41 UTC.
+- Weekly analyses: OWASP on Mondays at 6:23 UTC, CodeQL on Wednesdays at 6:41, and the Docker image with Trivy on Fridays at 6:17.
 - Any stage except stage 7 can be run on its own from **Actions**, by choosing its workflow and clicking **Run workflow**.
+
+### Quality and Security Controls
+| Control | Tool | When | Fails if… | Where to see it |
+|---|---|---|---|---|
+| Coverage | JaCoCo | Every push and pull request | Logic classes drop below 70 % of lines | `informe-jacoco` artifact |
+| Style | Checkstyle | Every push and pull request | There is any violation | Workflow log |
+| Source code | PMD | Every push and pull request | There are priority 1 or 2 warnings | `informe-pmd` artifact |
+| Bytecode | SpotBugs | Every push and pull request | There are unreviewed warnings | `informe-spotbugs` artifact |
+| Code security (SAST) | CodeQL | Every push and pull request, and weekly | — | [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning) |
+| Overall quality | SonarQube | Push to `main` | — | Local SonarQube server |
+| Dependencies | OWASP Dependency-Check | If `pom.xml` changes on `main`, and weekly | Any vulnerability has CVSS ≥ 7 | `informe-owasp` artifact |
+| Docker image | Trivy | When the image is built, and weekly | — | [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning) and `informe-trivy` artifact |
+
+The first four are the Maven quality gate: `mvn verify` checks them, also locally. The results are reviewed in [docs/analisis-estatico.md](docs/analisis-estatico.md) (in Spanish).
 
 ### Security Analysis with CodeQL
 The **CodeQL** workflow (`.github/workflows/codeql.yml`) looks for vulnerabilities in the Java code (SAST). Results are published in [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning).

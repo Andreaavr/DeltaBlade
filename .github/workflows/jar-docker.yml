@@ -1,6 +1,10 @@
 name: JAR e imagen Docker
 
+# pipeline.yml lo llama en main y con las etiquetas v*.
+# Además, se ejecuta una vez por semana, porque aparecen vulnerabilidades nuevas en la imagen base de Java
 on:
+  schedule:
+    - cron: '17 6 * * 5'  # viernes a las 6:17 UTC
   workflow_call:
   workflow_dispatch:
 
@@ -11,6 +15,9 @@ jobs:
   jar-docker:
     name: JAR ejecutable e imagen Docker
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write  # publicar los resultados de Trivy en la pestaña Security
 
     steps:
     - uses: actions/checkout@v5
@@ -44,3 +51,46 @@ jobs:
         name: DeltaBlade-docker
         path: deltablade-docker.tar.gz
         if-no-files-found: error
+
+    # Trivy busca vulnerabilidades altas y críticas que ya tienen solución, en la imagen base y en el JAR.
+    # Encontrarlas no hace fallar el workflow: se revisan en la pestaña Security.
+    # La action se fija por SHA porque en marzo de 2026 se manipularon sus etiquetas (GHSA-69fq-xp46-6x23).
+    - name: Analizar la imagen con Trivy
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        image-ref: deltablade:latest
+        scanners: vuln
+        severity: CRITICAL,HIGH
+        ignore-unfixed: true
+        limit-severities-for-sarif: true
+        timeout: 15m
+        format: sarif
+        output: trivy.sarif
+
+    - name: Generar el informe de Trivy en texto
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        image-ref: deltablade:latest
+        scanners: vuln
+        severity: CRITICAL,HIGH
+        ignore-unfixed: true
+        timeout: 15m
+        format: table
+        output: trivy.txt
+        skip-setup-trivy: true
+
+    - name: Subir el informe de Trivy
+      uses: actions/upload-artifact@v7
+      with:
+        name: informe-trivy
+        path: |
+          trivy.txt
+          trivy.sarif
+        if-no-files-found: error
+
+    - name: Publicar los resultados en Security
+      if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: trivy.sarif
+        category: trivy
