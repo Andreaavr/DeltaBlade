@@ -16,7 +16,7 @@ mvn verify -DnvdApiKey=TU_CLAVE_NVD
 | SpotBugs Maven Plugin | 4.9.8.5 (SpotBugs 4.9.8) | Bytecode (`target/classes`) | `target/spotbugsXml.xml`, `target/spotbugs.html` |
 | OWASP Dependency-Check | 12.1.9 | Dependencias (directas y transitivas) | `target/dependency-check-report.html` |
 
-La clave de la API del NVD se pasa por línea de comandos y nunca se sube al repositorio. En el workflow de release se omite Dependency-Check con `-DdependencyCheck.skip=true`, porque allí no hay clave.
+La clave de la API del NVD se pasa por línea de comandos y nunca se sube al repositorio. En GitHub Actions se lee del secreto `NVD_API_KEY` y solo la usa el workflow `dependency-check.yml` (etapa 3 del pipeline); los demás omiten Dependency-Check con `-DdependencyCheck.skip=true`.
 
 ### Cuándo falla el build
 
