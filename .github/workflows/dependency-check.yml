@@ -1,6 +1,10 @@
 name: OWASP Dependency-Check
 
+# pipeline.yml lo llama en main cuando cambia el pom.xml.
+# Además, se ejecuta una vez por semana, porque se publican vulnerabilidades nuevas aunque el proyecto no cambie
 on:
+  schedule:
+    - cron: '23 6 * * 1'  # lunes a las 6:23 UTC
   workflow_call:
     secrets:
       NVD_API_KEY:

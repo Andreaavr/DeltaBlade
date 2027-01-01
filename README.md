@@ -108,7 +108,7 @@ Resultado: `target/dist/`
 - Windows: `.exe` (necesita [WiX 3](https://wixtoolset.org/))
 - Linux: `.deb` (necesita `fakeroot`), tarball para Arch y `.AppImage`
 
-Las tres plataformas se compilan con GitHub Actions (última etapa del [pipeline](#pipeline-de-cicd), workflow **Package**, o con una etiqueta `v1.0.8`).
+Las tres plataformas se compilan con GitHub Actions al subir una etiqueta `v1.0.8` (última etapa del [pipeline](#pipeline-de-cicd)) o lanzando a mano el workflow **Package**.
 
 ## Idioma del juego
 El juego está disponible en **español** (por defecto) e **inglés**. El idioma se cambia en **OPCIONES → IDIOMA** y se aplica al reiniciar el juego.
@@ -166,7 +166,7 @@ mvn verify    # pruebas + cobertura con JaCoCo (mínimo 70 % de líneas) + Check
 ```
 
 ## Pipeline de CI/CD
-Cada push a `main` lanza el workflow **Pipeline CI/CD** (`.github/workflows/pipeline.yml`), que llama en orden al resto de workflows. Cada etapa espera a la anterior: si una falla, las siguientes no se ejecutan.
+El workflow **Pipeline CI/CD** (`.github/workflows/pipeline.yml`) llama en orden al resto de workflows y ejecuta cada etapa solo cuando hace falta. Cada etapa espera a la anterior: si una falla, las siguientes no se ejecutan.
 
 | Etapa | Workflow | Qué hace | Artefactos |
 |---|---|---|---|
@@ -177,7 +177,27 @@ Cada push a `main` lanza el workflow **Pipeline CI/CD** (`.github/workflows/pipe
 | 5. JAR e imagen Docker | `jar-docker.yml` | JAR ejecutable (Linux) e imagen Docker | `DeltaBlade-jar-linux`, `DeltaBlade-docker` |
 | 6. Instaladores nativos | `package.yml` | Instaladores para macOS, Windows y Linux | `DeltaBlade-mac-aarch64`, `DeltaBlade-win-x64`, `DeltaBlade-linux-x64` |
 
-El resultado y los artefactos se ven en la pestaña **Actions**. El pipeline, y cada workflow por separado, también se pueden lanzar a mano desde ahí con **Run workflow**. En las pull requests solo se ejecuta la etapa 1, y una etiqueta `v*` lanza solo los instaladores y crea la release.
+El resultado y los artefactos se ven en la pestaña **Actions**.
+
+### Qué se ejecuta en cada caso
+| Etapa | Push a otra rama o pull request | Push a `main` | Etiqueta `v*` | Cada semana | Pipeline a mano en `main` |
+|---|:---:|:---:|:---:|:---:|:---:|
+| 1. Compilación y tests | ✅ | ✅ | ✅ | — | ✅ |
+| 2. SonarQube | — | ✅ | — | — | ✅ |
+| 3. OWASP Dependency-Check | — | Si cambia el `pom.xml` | — | ✅ | ✅ |
+| 4. Javadoc | — | ✅ | — | — | ✅ |
+| 5. JAR e imagen Docker | — | ✅ | ✅ | — | ✅ |
+| 6. Instaladores nativos | — | — | ✅ y se crea la release | — | ✅ |
+
+- Si un push o una pull request **solo cambia documentación** (`*.md` o `docs/`), no se ejecuta nada.
+- El análisis semanal de OWASP se ejecuta los lunes a las 6:23 UTC.
+- Cualquier etapa se puede lanzar suelta desde **Actions**, eligiendo su workflow y pulsando **Run workflow**.
+
+Para publicar una versión:
+```bash
+git tag v1.0.8
+git push origin v1.0.8
+```
 
 ### Configuración necesaria en GitHub
 | Qué | Dónde | Para qué |
@@ -278,7 +298,7 @@ La documentación de las clases y métodos del proyecto está publicada en GitHu
 
 **📖 [andreaavr.github.io/DeltaBlade](https://andreaavr.github.io/DeltaBlade/)**
 
-Se actualiza automáticamente con cada push a `main`: la genera y publica el workflow `javadoc.yml`, que es la etapa 4 del [pipeline](#pipeline-de-cicd). También se puede publicar a mano desde la pestaña **Actions → Javadoc → Run workflow**.
+Se actualiza automáticamente con cada push a `main` (salvo si solo cambia documentación): la genera y publica el workflow `javadoc.yml`, que es la etapa 4 del [pipeline](#pipeline-de-cicd). También se puede publicar a mano desde la pestaña **Actions → Javadoc → Run workflow**.
 
 Para generarla en local:
 ```bash
@@ -445,7 +465,7 @@ Output: `target/dist/`
 - Windows: `.exe` (needs [WiX 3](https://wixtoolset.org/))
 - Linux: `.deb` (needs `fakeroot`), Arch tarball and `.AppImage`
 
-All three platforms are built by GitHub Actions (last stage of the [pipeline](#cicd-pipeline), workflow **Package**, or a `v1.0.8` tag).
+All three platforms are built by GitHub Actions when a `v1.0.8` tag is pushed (last stage of the [pipeline](#cicd-pipeline)) or by running the **Package** workflow manually.
 
 ## Game Language
 The game is available in **Spanish** (default) and **English**. The language is changed in **OPTIONS → LANGUAGE** and applies after restarting the game.
@@ -503,7 +523,7 @@ mvn verify    # tests + JaCoCo coverage (minimum 70 % of lines) + Checkstyle
 ```
 
 ## CI/CD Pipeline
-Every push to `main` runs the **Pipeline CI/CD** workflow (`.github/workflows/pipeline.yml`), which calls the other workflows in order. Each stage waits for the previous one: if one fails, the following ones do not run.
+The **Pipeline CI/CD** workflow (`.github/workflows/pipeline.yml`) calls the other workflows in order and runs each stage only when it is needed. Each stage waits for the previous one: if one fails, the following ones do not run.
 
 | Stage | Workflow | What it does | Artifacts |
 |---|---|---|---|
@@ -514,7 +534,27 @@ Every push to `main` runs the **Pipeline CI/CD** workflow (`.github/workflows/pi
 | 5. JAR and Docker image | `jar-docker.yml` | Executable JAR (Linux) and Docker image | `DeltaBlade-jar-linux`, `DeltaBlade-docker` |
 | 6. Native installers | `package.yml` | Installers for macOS, Windows and Linux | `DeltaBlade-mac-aarch64`, `DeltaBlade-win-x64`, `DeltaBlade-linux-x64` |
 
-Results and artifacts are in the **Actions** tab. The pipeline, and each workflow on its own, can also be started there with **Run workflow**. Pull requests only run stage 1, and a `v*` tag only builds the installers and creates the release.
+Results and artifacts are in the **Actions** tab.
+
+### What runs in each case
+| Stage | Push to another branch or pull request | Push to `main` | `v*` tag | Weekly | Pipeline run manually on `main` |
+|---|:---:|:---:|:---:|:---:|:---:|
+| 1. Build and tests | ✅ | ✅ | ✅ | — | ✅ |
+| 2. SonarQube | — | ✅ | — | — | ✅ |
+| 3. OWASP Dependency-Check | — | If `pom.xml` changes | — | ✅ | ✅ |
+| 4. Javadoc | — | ✅ | — | — | ✅ |
+| 5. JAR and Docker image | — | ✅ | ✅ | — | ✅ |
+| 6. Native installers | — | — | ✅ and the release is created | — | ✅ |
+
+- If a push or pull request **only changes documentation** (`*.md` or `docs/`), nothing runs.
+- The weekly OWASP analysis runs on Mondays at 6:23 UTC.
+- Any stage can be run on its own from **Actions**, by choosing its workflow and clicking **Run workflow**.
+
+To publish a version:
+```bash
+git tag v1.0.8
+git push origin v1.0.8
+```
 
 ### Required GitHub configuration
 | What | Where | Used by |
@@ -615,7 +655,7 @@ The documentation of the project's classes and methods is published on GitHub Pa
 
 **📖 [andreaavr.github.io/DeltaBlade](https://andreaavr.github.io/DeltaBlade/)**
 
-It is updated automatically on every push to `main`: the `javadoc.yml` workflow, stage 4 of the [pipeline](#cicd-pipeline), generates and publishes it. It can also be published manually from **Actions → Javadoc → Run workflow**.
+It is updated automatically on every push to `main` (unless only documentation changes): the `javadoc.yml` workflow, stage 4 of the [pipeline](#cicd-pipeline), generates and publishes it. It can also be published manually from **Actions → Javadoc → Run workflow**.
 
 To generate it locally:
 ```bash
