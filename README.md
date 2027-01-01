@@ -25,6 +25,7 @@
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Editor de explosiones](#-editor-de-explosiones)
 - [Compilación](#compilación)
+- [Documentación del código (Javadoc)](#documentación-del-código-javadoc)
 - [Arquitectura](#arquitectura)
 - [Tecnologías](#tecnologías)
 - [Créditos](#créditos)
@@ -272,6 +273,21 @@ mvn package
 mvn clean install
 ```
 
+## Documentación del código (Javadoc)
+La documentación de las clases y métodos del proyecto está publicada en GitHub Pages:
+
+**📖 [andreaavr.github.io/DeltaBlade](https://andreaavr.github.io/DeltaBlade/)**
+
+Se actualiza automáticamente con cada push a `main`: la genera y publica el workflow `javadoc.yml`, que es la etapa 4 del [pipeline](#pipeline-de-cicd). También se puede publicar a mano desde la pestaña **Actions → Javadoc → Run workflow**.
+
+Para generarla en local:
+```bash
+mvn javadoc:javadoc
+```
+Resultado: `target/reports/apidocs/index.html`
+
+Toda clase, constructor y método público o protegido debe tener su comentario Javadoc. Checkstyle lo comprueba en `mvn verify`, y el build falla si falta alguno.
+
 ## Arquitectura
 
 Construido con el sistema Entidad-Componente de FXGL:
@@ -346,6 +362,7 @@ Los sprites de pixel-art del juego proceden del **Space Shooter Pack** de **RGS_
 - [Project Structure](#project-structure)
 - [Explosion Editor](#-explosion-editor)
 - [Building](#building)
+- [Code Documentation (Javadoc)](#code-documentation-javadoc)
 - [Architecture](#architecture)
 - [Technologies](#technologies)
 - [Credits](#credits)
@@ -592,6 +609,21 @@ mvn package
 # Clean build and install
 mvn clean install
 ```
+
+## Code Documentation (Javadoc)
+The documentation of the project's classes and methods is published on GitHub Pages:
+
+**📖 [andreaavr.github.io/DeltaBlade](https://andreaavr.github.io/DeltaBlade/)**
+
+It is updated automatically on every push to `main`: the `javadoc.yml` workflow, stage 4 of the [pipeline](#cicd-pipeline), generates and publishes it. It can also be published manually from **Actions → Javadoc → Run workflow**.
+
+To generate it locally:
+```bash
+mvn javadoc:javadoc
+```
+Output: `target/reports/apidocs/index.html`
+
+Every public or protected class, constructor and method must have a Javadoc comment. Checkstyle enforces this in `mvn verify`, and the build fails if any is missing.
 
 ## Architecture
 
