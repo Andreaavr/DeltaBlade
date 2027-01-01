@@ -8,11 +8,19 @@
 
 name: Java CI with Maven
 
-# El push a main lo lanza pipeline.yml, que llama a este workflow
+# Se ejecuta con cualquier push y en todas las pull requests, salvo si solo cambia la documentación.
+# El push a main y las etiquetas v* los lanza pipeline.yml, que llama a este workflow
 on:
   workflow_call:
+  push:
+    branches-ignore: [ "main" ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
-    branches: [ "main" ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:

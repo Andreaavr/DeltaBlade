@@ -1,11 +1,9 @@
 name: Package
 
+# Las etiquetas v* las lanza pipeline.yml, que llama a este workflow
 on:
   workflow_call:
   workflow_dispatch:
-  push:
-    tags:
-      - "v*"
 
 permissions:
   contents: read
@@ -78,6 +76,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
+          # Solo los instaladores: el pipeline también sube informes, el JAR y la imagen Docker
+          pattern: 'DeltaBlade-{mac,win,linux}-*'
           path: dist
           merge-multiple: true
 

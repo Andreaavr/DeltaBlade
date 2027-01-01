@@ -2,10 +2,19 @@ name: Pipeline CI/CD
 
 # Pipeline único del proyecto: llama en orden al resto de workflows.
 # Cada etapa espera a la anterior (needs); si una falla, las siguientes no se ejecutan.
+# Cada etapa se ejecuta solo cuando hace falta (if). La tabla completa está en el README.
+#
+# Las pull requests y el resto de ramas solo compilan y pasan los tests (maven.yml),
+# y el análisis semanal de OWASP se programa en dependency-check.yml.
 
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
+    # No se aplica a las etiquetas: GitHub solo filtra por ficheros en las ramas
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
@@ -16,42 +25,82 @@ concurrency:
   group: pipeline-${{ github.ref }}
   cancel-in-progress: true
 
+# Cuando una etapa depende de otra que se puede omitir, su condición lleva !cancelled() y comprueba
+# el resultado (needs.X.result). Sin eso, GitHub omitiría también todas las etapas siguientes.
 jobs:
   compilacion:
     name: 1. Compilación y tests
     uses: ./.github/workflows/maven.yml
 
+  # Solo en main
   sonar:
     name: 2. SonarQube
     needs: compilacion
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/sonar.yml
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
+  cambios:
+    name: Detectar cambios en el pom.xml
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      pom: ${{ steps.pom.outputs.cambiado }}
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+    - name: Comparar con el commit anterior al push
+      id: pom
+      env:
+        ANTERIOR: ${{ github.event.before }}
+      # Si no hay commit anterior con el que comparar (lanzado a mano), se analiza igualmente
+      run: |
+        if git diff --quiet "$ANTERIOR" "$GITHUB_SHA" -- pom.xml; then
+          echo "cambiado=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "cambiado=true" >> "$GITHUB_OUTPUT"
+        fi
+
+  # Solo en main y si ha cambiado el pom.xml
   dependencias:
     name: 3. OWASP Dependency-Check
-    needs: sonar
+    needs: [ cambios, sonar ]
+    if: needs.cambios.outputs.pom == 'true'
     uses: ./.github/workflows/dependency-check.yml
     secrets:
       NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
+  # Solo en main (SonarQube solo se ejecuta ahí); OWASP puede haberse omitido, pero no fallado
   javadoc:
     name: 4. Javadoc
-    needs: dependencias
+    needs: [ sonar, dependencias ]
+    if: >-
+      !cancelled() && needs.sonar.result == 'success' &&
+      (needs.dependencias.result == 'success' || needs.dependencias.result == 'skipped')
     permissions:
       contents: read
       pages: write
       id-token: write
     uses: ./.github/workflows/javadoc.yml
 
+  # En main, después del Javadoc; con una etiqueta v*, directamente después de la compilación
   jar-docker:
     name: 5. JAR e imagen Docker
-    needs: javadoc
+    needs: [ compilacion, javadoc ]
+    if: >-
+      !cancelled() && needs.compilacion.result == 'success' &&
+      (needs.javadoc.result == 'success' || startsWith(github.ref, 'refs/tags/v'))
     uses: ./.github/workflows/jar-docker.yml
 
+  # Solo con una etiqueta v* o si el pipeline se lanza a mano
   instaladores:
     name: 6. Instaladores nativos
     needs: jar-docker
+    if: >-
+      !cancelled() && needs.jar-docker.result == 'success' &&
+      (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
     # Lo exige el job release de package.yml, que solo se ejecuta con etiquetas v*
     permissions:
       contents: write
