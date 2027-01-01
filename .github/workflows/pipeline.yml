@@ -1,0 +1,58 @@
+name: Pipeline CI/CD
+
+# Pipeline único del proyecto: llama en orden al resto de workflows.
+# Cada etapa espera a la anterior (needs); si una falla, las siguientes no se ejecutan.
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Si llega otro push a la misma rama, se cancela el pipeline anterior
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilacion:
+    name: 1. Compilación y tests
+    uses: ./.github/workflows/maven.yml
+
+  sonar:
+    name: 2. SonarQube
+    needs: compilacion
+    uses: ./.github/workflows/sonar.yml
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  dependencias:
+    name: 3. OWASP Dependency-Check
+    needs: sonar
+    uses: ./.github/workflows/dependency-check.yml
+    secrets:
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+  javadoc:
+    name: 4. Javadoc
+    needs: dependencias
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/javadoc.yml
+
+  jar-docker:
+    name: 5. JAR e imagen Docker
+    needs: javadoc
+    uses: ./.github/workflows/jar-docker.yml
+
+  instaladores:
+    name: 6. Instaladores nativos
+    needs: jar-docker
+    # Lo exige el job release de package.yml, que solo se ejecuta con etiquetas v*
+    permissions:
+      contents: write
+    uses: ./.github/workflows/package.yml

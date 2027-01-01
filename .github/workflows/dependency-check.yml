@@ -1,0 +1,64 @@
+name: OWASP Dependency-Check
+
+on:
+  workflow_call:
+    secrets:
+      NVD_API_KEY:
+        description: Clave de la API de NVD
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-check:
+    name: Vulnerabilidades en las dependencias
+    runs-on: ubuntu-latest
+    env:
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+    steps:
+    - name: Comprobar que existe la clave de NVD
+      run: |
+        if [ -z "$NVD_API_KEY" ]; then
+          echo "::error::Falta el secreto NVD_API_KEY (Settings > Secrets and variables > Actions)"
+          exit 1
+        fi
+
+    - uses: actions/checkout@v5
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+
+    # La base de datos de NVD se guarda entre ejecuciones para no descargarla entera cada vez
+    - name: Recuperar la base de datos de NVD
+      uses: actions/cache/restore@v5
+      with:
+        path: ~/.m2/repository/org/owasp/dependency-check-data
+        key: nvd-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: nvd-${{ runner.os }}-
+
+    - name: Actualizar la base de datos de NVD
+      run: mvn -B org.owasp:dependency-check-maven:update-only "-DnvdApiKey=$NVD_API_KEY"
+
+    - name: Guardar la base de datos de NVD
+      uses: actions/cache/save@v5
+      with:
+        path: ~/.m2/repository/org/owasp/dependency-check-data
+        key: nvd-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - name: Analizar las dependencias
+      run: mvn -B org.owasp:dependency-check-maven:check "-DnvdApiKey=$NVD_API_KEY"
+
+    - name: Subir el informe de OWASP
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: informe-owasp
+        path: target/dependency-check-report.*
+        if-no-files-found: warn

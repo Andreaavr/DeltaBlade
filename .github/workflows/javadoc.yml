@@ -1,0 +1,47 @@
+name: Javadoc
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generar:
+    name: Generar Javadoc
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+
+    - name: Generar el Javadoc
+      run: mvn -B compile javadoc:javadoc-no-fork
+
+    - name: Preparar el Javadoc para GitHub Pages
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: target/reports/apidocs
+
+  publicar:
+    name: Publicar en GitHub Pages
+    needs: generar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Publicar
+      id: deployment
+      uses: actions/deploy-pages@v5

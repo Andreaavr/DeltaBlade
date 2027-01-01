@@ -21,6 +21,7 @@
 - [Cómo se juega](#cómo-se-juega)
 - [Mecánicas del juego](#mecánicas-del-juego)
 - [Pruebas y calidad](#pruebas-y-calidad)
+- [Pipeline de CI/CD](#pipeline-de-cicd)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Editor de explosiones](#-editor-de-explosiones)
 - [Compilación](#compilación)
@@ -106,7 +107,7 @@ Resultado: `target/dist/`
 - Windows: `.exe` (necesita [WiX 3](https://wixtoolset.org/))
 - Linux: `.deb` (necesita `fakeroot`), tarball para Arch y `.AppImage`
 
-Las tres plataformas se compilan con GitHub Actions (workflow **Package**, o con una etiqueta `v1.0.8`).
+Las tres plataformas se compilan con GitHub Actions (última etapa del [pipeline](#pipeline-de-cicd), workflow **Package**, o con una etiqueta `v1.0.8`).
 
 ## Idioma del juego
 El juego está disponible en **español** (por defecto) e **inglés**. El idioma se cambia en **OPCIONES → IDIOMA** y se aplica al reiniciar el juego.
@@ -161,6 +162,34 @@ Si no se configura, el juego funciona igual y guarda los récords en local; solo
 ```bash
 mvn test      # pruebas unitarias con JUnit 5
 mvn verify    # pruebas + cobertura con JaCoCo (mínimo 70 % de líneas) + Checkstyle
+```
+
+## Pipeline de CI/CD
+Cada push a `main` lanza el workflow **Pipeline CI/CD** (`.github/workflows/pipeline.yml`), que llama en orden al resto de workflows. Cada etapa espera a la anterior: si una falla, las siguientes no se ejecutan.
+
+| Etapa | Workflow | Qué hace | Artefactos |
+|---|---|---|---|
+| 1. Compilación y tests | `maven.yml` | `mvn verify` (JUnit, JaCoCo, Checkstyle, PMD y SpotBugs) y compilación con Java 21 y 25 en Linux, Windows y macOS | `informe-jacoco`, `informe-pmd`, `informe-spotbugs` |
+| 2. SonarQube | `sonar.yml` | Análisis en el SonarQube local | — |
+| 3. OWASP Dependency-Check | `dependency-check.yml` | Vulnerabilidades conocidas en las dependencias (falla con CVSS ≥ 7) | `informe-owasp` |
+| 4. Javadoc | `javadoc.yml` | Genera el Javadoc y lo publica en GitHub Pages | `github-pages` |
+| 5. JAR e imagen Docker | `jar-docker.yml` | JAR ejecutable (Linux) e imagen Docker | `DeltaBlade-jar-linux`, `DeltaBlade-docker` |
+| 6. Instaladores nativos | `package.yml` | Instaladores para macOS, Windows y Linux | `DeltaBlade-mac-aarch64`, `DeltaBlade-win-x64`, `DeltaBlade-linux-x64` |
+
+El resultado y los artefactos se ven en la pestaña **Actions**. El pipeline, y cada workflow por separado, también se pueden lanzar a mano desde ahí con **Run workflow**. En las pull requests solo se ejecuta la etapa 1, y una etiqueta `v*` lanza solo los instaladores y crea la release.
+
+### Configuración necesaria en GitHub
+| Qué | Dónde | Para qué |
+|---|---|---|
+| Runner *self-hosted* encendido, con SonarQube en `http://localhost:9000` | **Settings → Actions → Runners** | Etapa 2. Si está apagado, el pipeline se queda esperando |
+| Secreto `SONAR_TOKEN` | **Settings → Secrets and variables → Actions** | Etapa 2 |
+| Secreto `NVD_API_KEY` ([se pide gratis](https://nvd.nist.gov/developers/request-an-api-key)) | **Settings → Secrets and variables → Actions** | Etapa 3 |
+| *Source*: **GitHub Actions** | **Settings → Pages** | Etapa 4 |
+
+### Usar la imagen Docker
+Descarga y descomprime el artefacto `DeltaBlade-docker` y cárgala con:
+```bash
+docker load -i deltablade-docker.tar.gz
 ```
 
 ---
@@ -313,6 +342,7 @@ Los sprites de pixel-art del juego proceden del **Space Shooter Pack** de **RGS_
 - [How to Play](#how-to-play)
 - [Game Features](#game-features)
 - [Tests and Quality](#tests-and-quality)
+- [CI/CD Pipeline](#cicd-pipeline)
 - [Project Structure](#project-structure)
 - [Explosion Editor](#-explosion-editor)
 - [Building](#building)
@@ -398,7 +428,7 @@ Output: `target/dist/`
 - Windows: `.exe` (needs [WiX 3](https://wixtoolset.org/))
 - Linux: `.deb` (needs `fakeroot`), Arch tarball and `.AppImage`
 
-All three platforms are built by GitHub Actions (workflow **Package**, or a `v1.0.8` tag).
+All three platforms are built by GitHub Actions (last stage of the [pipeline](#cicd-pipeline), workflow **Package**, or a `v1.0.8` tag).
 
 ## Game Language
 The game is available in **Spanish** (default) and **English**. The language is changed in **OPTIONS → LANGUAGE** and applies after restarting the game.
@@ -453,6 +483,34 @@ If it is not configured, the game works normally and keeps scores locally; only 
 ```bash
 mvn test      # unit tests with JUnit 5
 mvn verify    # tests + JaCoCo coverage (minimum 70 % of lines) + Checkstyle
+```
+
+## CI/CD Pipeline
+Every push to `main` runs the **Pipeline CI/CD** workflow (`.github/workflows/pipeline.yml`), which calls the other workflows in order. Each stage waits for the previous one: if one fails, the following ones do not run.
+
+| Stage | Workflow | What it does | Artifacts |
+|---|---|---|---|
+| 1. Build and tests | `maven.yml` | `mvn verify` (JUnit, JaCoCo, Checkstyle, PMD and SpotBugs) and builds with Java 21 and 25 on Linux, Windows and macOS | `informe-jacoco`, `informe-pmd`, `informe-spotbugs` |
+| 2. SonarQube | `sonar.yml` | Analysis on the local SonarQube server | — |
+| 3. OWASP Dependency-Check | `dependency-check.yml` | Known vulnerabilities in dependencies (fails with CVSS ≥ 7) | `informe-owasp` |
+| 4. Javadoc | `javadoc.yml` | Generates the Javadoc and publishes it to GitHub Pages | `github-pages` |
+| 5. JAR and Docker image | `jar-docker.yml` | Executable JAR (Linux) and Docker image | `DeltaBlade-jar-linux`, `DeltaBlade-docker` |
+| 6. Native installers | `package.yml` | Installers for macOS, Windows and Linux | `DeltaBlade-mac-aarch64`, `DeltaBlade-win-x64`, `DeltaBlade-linux-x64` |
+
+Results and artifacts are in the **Actions** tab. The pipeline, and each workflow on its own, can also be started there with **Run workflow**. Pull requests only run stage 1, and a `v*` tag only builds the installers and creates the release.
+
+### Required GitHub configuration
+| What | Where | Used by |
+|---|---|---|
+| Self-hosted runner online, with SonarQube at `http://localhost:9000` | **Settings → Actions → Runners** | Stage 2. If it is offline, the pipeline keeps waiting |
+| `SONAR_TOKEN` secret | **Settings → Secrets and variables → Actions** | Stage 2 |
+| `NVD_API_KEY` secret ([free request](https://nvd.nist.gov/developers/request-an-api-key)) | **Settings → Secrets and variables → Actions** | Stage 3 |
+| *Source*: **GitHub Actions** | **Settings → Pages** | Stage 4 |
+
+### Using the Docker image
+Download and unzip the `DeltaBlade-docker` artifact and load it with:
+```bash
+docker load -i deltablade-docker.tar.gz
 ```
 
 ---

@@ -1,9 +1,16 @@
 name: SonarQube
 
+# El push a main lo lanza pipeline.yml, que llama a este workflow
 on:
-  push:
-    branches: [ "main" ]
+  workflow_call:
+    secrets:
+      SONAR_TOKEN:
+        description: Token de SonarQube
+        required: true
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   sonar:
