@@ -91,12 +91,12 @@ mvn compile exec:java
 `mvn package` genera un JAR que incluye todas las dependencias (con `maven-shade-plugin`), así que se puede ejecutar sin IDE desde cualquier carpeta:
 ```bash
 mvn package
-java -jar target/deltablade-1.0.8.jar
+java -jar target/deltablade-<versión>.jar
 ```
 El JAR incluye las librerías nativas de JavaFX del sistema operativo en el que se compila, por lo que funciona en ese mismo sistema.
 
 ## Instaladores (Mac, Windows, Linux)
-La versión se toma del `pom.xml` (`1.0.8`). Los paquetes se llaman `DeltaBlade-1.0.8-<so>-<arquitectura>`.
+La versión se toma del `pom.xml`. Los paquetes se llaman `DeltaBlade-<versión>-<so>-<arquitectura>`.
 
 Compilación local para el sistema actual (necesita JDK 21 con `jpackage`):
 ```bash
@@ -108,7 +108,7 @@ Resultado: `target/dist/`
 - Windows: `.exe` (necesita [WiX 3](https://wixtoolset.org/))
 - Linux: `.deb` (necesita `fakeroot`), tarball para Arch y `.AppImage`
 
-Las tres plataformas se compilan con GitHub Actions al subir una etiqueta `v1.0.8` (última etapa del [pipeline](#pipeline-de-cicd)) o lanzando a mano el workflow **Package**.
+Las tres plataformas se compilan con GitHub Actions al [publicar una versión](#publicar-una-versión) (última etapa del [pipeline](#pipeline-de-cicd)) o lanzando a mano el workflow **Package**.
 
 ## Idioma del juego
 El juego está disponible en **español** (por defecto) e **inglés**. El idioma se cambia en **OPCIONES → IDIOMA** y se aplica al reiniciar el juego.
@@ -122,8 +122,8 @@ La tabla de récords global se descarga siempre, pero para **enviar** un récord
 
 | Opción | Ejemplo |
 |---|---|
-| Variable de entorno | `export DELTABLADE_HS_SECRET=clave` y después `java -jar target/deltablade-1.0.8.jar` |
-| Propiedad del sistema | `java -Ddeltablade.hs.secret=clave -jar target/deltablade-1.0.8.jar` |
+| Variable de entorno | `export DELTABLADE_HS_SECRET=clave` y después `java -jar target/deltablade-<versión>.jar` |
+| Propiedad del sistema | `java -Ddeltablade.hs.secret=clave -jar target/deltablade-<versión>.jar` |
 
 Si no se configura, el juego funciona igual y guarda los récords en local; solo se desactiva el envío a la tabla global. En el servidor (`server/scoreboard.php`) la clave se lee de la variable de entorno `DELTABLADE_HS_SECRET`.
 
@@ -193,11 +193,22 @@ El resultado y los artefactos se ven en la pestaña **Actions**.
 - El análisis semanal de OWASP se ejecuta los lunes a las 6:23 UTC.
 - Cualquier etapa se puede lanzar suelta desde **Actions**, eligiendo su workflow y pulsando **Run workflow**.
 
-Para publicar una versión:
-```bash
-git tag v1.0.8
-git push origin v1.0.8
-```
+### Publicar una versión
+Las versiones se publican con el workflow **Release** (`.github/workflows/release.yml`): **Actions → Release → Run workflow**, sobre `main`, eligiendo el tipo de versión.
+
+| Tipo | Ejemplo con `1.0.9-SNAPSHOT` en el `pom.xml` | Cuándo usarlo |
+|---|---|---|
+| `parche` | `1.0.9` | Correcciones |
+| `menor` | `1.1.0` | Funcionalidades nuevas |
+| `mayor` | `2.0.0` | Cambios grandes o incompatibles |
+
+A partir de ahí todo es automático:
+1. `maven-release-plugin` pone la versión en el `pom.xml`, ejecuta `mvn clean verify` y crea la etiqueta `vX.Y.Z`. Si algo falla, no se sube nada.
+2. Deja en `main` la siguiente versión de desarrollo (por ejemplo, `1.0.10-SNAPSHOT`).
+3. Lanza el pipeline sobre la etiqueta, que genera los instaladores.
+4. Publica la [release](https://github.com/Andreaavr/DeltaBlade/releases) con los instaladores y el changelog, que se genera con las pull requests incluidas desde la versión anterior.
+
+La versión del `pom.xml` no se cambia a mano.
 
 ### Configuración necesaria en GitHub
 | Qué | Dónde | Para qué |
@@ -448,12 +459,12 @@ mvn compile exec:java
 `mvn package` builds a JAR that includes all dependencies (with `maven-shade-plugin`), so it can be run without an IDE from any folder:
 ```bash
 mvn package
-java -jar target/deltablade-1.0.8.jar
+java -jar target/deltablade-<version>.jar
 ```
 The JAR includes the JavaFX native libraries of the operating system it is built on, so it runs on that same system.
 
 ## Installers (Mac, Windows, Linux)
-The version comes from `pom.xml` (`1.0.8`). Packages are named `DeltaBlade-1.0.8-<os>-<arch>`.
+The version comes from `pom.xml`. Packages are named `DeltaBlade-<version>-<os>-<arch>`.
 
 Local build for the current OS (needs JDK 21 with `jpackage`):
 ```bash
@@ -465,7 +476,7 @@ Output: `target/dist/`
 - Windows: `.exe` (needs [WiX 3](https://wixtoolset.org/))
 - Linux: `.deb` (needs `fakeroot`), Arch tarball and `.AppImage`
 
-All three platforms are built by GitHub Actions when a `v1.0.8` tag is pushed (last stage of the [pipeline](#cicd-pipeline)) or by running the **Package** workflow manually.
+All three platforms are built by GitHub Actions when a [version is published](#publishing-a-version) (last stage of the [pipeline](#cicd-pipeline)) or by running the **Package** workflow manually.
 
 ## Game Language
 The game is available in **Spanish** (default) and **English**. The language is changed in **OPTIONS → LANGUAGE** and applies after restarting the game.
@@ -479,8 +490,8 @@ The global high score table is always downloaded, but **submitting** a score nee
 
 | Option | Example |
 |---|---|
-| Environment variable | `export DELTABLADE_HS_SECRET=key` and then `java -jar target/deltablade-1.0.8.jar` |
-| System property | `java -Ddeltablade.hs.secret=key -jar target/deltablade-1.0.8.jar` |
+| Environment variable | `export DELTABLADE_HS_SECRET=key` and then `java -jar target/deltablade-<version>.jar` |
+| System property | `java -Ddeltablade.hs.secret=key -jar target/deltablade-<version>.jar` |
 
 If it is not configured, the game works normally and keeps scores locally; only submitting to the global table is disabled. On the server (`server/scoreboard.php`) the key is read from the `DELTABLADE_HS_SECRET` environment variable.
 
@@ -550,11 +561,22 @@ Results and artifacts are in the **Actions** tab.
 - The weekly OWASP analysis runs on Mondays at 6:23 UTC.
 - Any stage can be run on its own from **Actions**, by choosing its workflow and clicking **Run workflow**.
 
-To publish a version:
-```bash
-git tag v1.0.8
-git push origin v1.0.8
-```
+### Publishing a Version
+Versions are published with the **Release** workflow (`.github/workflows/release.yml`): **Actions → Release → Run workflow**, on `main`, choosing the version type.
+
+| Type | Example with `1.0.9-SNAPSHOT` in `pom.xml` | When to use it |
+|---|---|---|
+| `parche` (patch) | `1.0.9` | Fixes |
+| `menor` (minor) | `1.1.0` | New features |
+| `mayor` (major) | `2.0.0` | Large or breaking changes |
+
+Everything else is automatic:
+1. `maven-release-plugin` sets the version in `pom.xml`, runs `mvn clean verify` and creates the `vX.Y.Z` tag. If anything fails, nothing is pushed.
+2. It leaves the next development version on `main` (for example, `1.0.10-SNAPSHOT`).
+3. It runs the pipeline on the tag, which builds the installers.
+4. It publishes the [release](https://github.com/Andreaavr/DeltaBlade/releases) with the installers and the changelog, generated from the pull requests merged since the previous version.
+
+The version in `pom.xml` is not changed by hand.
 
 ### Required GitHub configuration
 | What | Where | Used by |
