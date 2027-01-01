@@ -16,6 +16,7 @@
 - [Cómo ejecutarlo](#cómo-ejecutarlo)
 - [JAR ejecutable](#jar-ejecutable)
 - [Instaladores (Mac, Windows, Linux)](#instaladores-mac-windows-linux)
+- [GitHub Packages (Maven)](#github-packages-maven)
 - [Idioma del juego](#idioma-del-juego)
 - [Récords globales](#récords-globales)
 - [Cómo se juega](#cómo-se-juega)
@@ -108,7 +109,45 @@ Resultado: `target/dist/`
 - Windows: `.exe` (necesita [WiX 3](https://wixtoolset.org/))
 - Linux: `.deb` (necesita `fakeroot`), tarball para Arch y `.AppImage`
 
-Las tres plataformas se compilan con GitHub Actions al [publicar una versión](#publicar-una-versión) (última etapa del [pipeline](#pipeline-de-cicd)) o lanzando a mano el workflow **Package**.
+Las tres plataformas se compilan con GitHub Actions al [publicar una versión](#publicar-una-versión) (etapa 6 del [pipeline](#pipeline-de-cicd)) o lanzando a mano el workflow **Package**.
+
+## GitHub Packages (Maven)
+Cada versión se publica también como artefacto Maven en [GitHub Packages](https://github.com/Andreaavr/DeltaBlade/packages), para poder usarla como dependencia en otro proyecto. Lo hace `mvn deploy` en la última etapa del [pipeline](#pipeline-de-cicd) al [publicar una versión](#publicar-una-versión).
+
+GitHub pide autenticarse para descargar paquetes, aunque sean públicos. Para usar DeltaBlade desde otro proyecto:
+
+1. Crea un token en [GitHub → Settings → Developer settings → Personal access tokens (classic)](https://github.com/settings/tokens) con el permiso `read:packages`.
+2. Añade el token a tu `~/.m2/settings.xml` (nunca a un fichero del repositorio):
+   ```xml
+   <settings>
+     <servers>
+       <server>
+         <id>github</id>
+         <username>TU_USUARIO</username>
+         <password>TU_TOKEN</password>
+       </server>
+     </servers>
+   </settings>
+   ```
+3. Añade el repositorio y la dependencia al `pom.xml` del otro proyecto, con la versión que quieras:
+   ```xml
+   <repositories>
+     <repository>
+       <id>github</id>
+       <url>https://maven.pkg.github.com/andreaavr/DeltaBlade</url>
+     </repository>
+   </repositories>
+
+   <dependencies>
+     <dependency>
+       <groupId>deltablade</groupId>
+       <artifactId>deltablade</artifactId>
+       <version>VERSIÓN</version>
+     </dependency>
+   </dependencies>
+   ```
+
+El JAR publicado se compila en Linux. Para jugar en Windows o macOS, usa los [instaladores](#instaladores-mac-windows-linux).
 
 ## Idioma del juego
 El juego está disponible en **español** (por defecto) e **inglés**. El idioma se cambia en **OPCIONES → IDIOMA** y se aplica al reiniciar el juego.
@@ -176,6 +215,7 @@ El workflow **Pipeline CI/CD** (`.github/workflows/pipeline.yml`) llama en orden
 | 4. Javadoc | `javadoc.yml` | Genera el Javadoc y lo publica en GitHub Pages | `github-pages` |
 | 5. JAR e imagen Docker | `jar-docker.yml` | JAR ejecutable (Linux) e imagen Docker | `DeltaBlade-jar-linux`, `DeltaBlade-docker` |
 | 6. Instaladores nativos | `package.yml` | Instaladores para macOS, Windows y Linux | `DeltaBlade-mac-aarch64`, `DeltaBlade-win-x64`, `DeltaBlade-linux-x64` |
+| 7. GitHub Packages | `publish.yml` | Publica el JAR en el repositorio Maven con `mvn deploy` | Paquete `deltablade:deltablade` |
 
 El resultado y los artefactos se ven en la pestaña **Actions**.
 
@@ -188,10 +228,11 @@ El resultado y los artefactos se ven en la pestaña **Actions**.
 | 4. Javadoc | — | ✅ | — | — | ✅ |
 | 5. JAR e imagen Docker | — | ✅ | ✅ | — | ✅ |
 | 6. Instaladores nativos | — | — | ✅ y se crea la release | — | ✅ |
+| 7. GitHub Packages | — | — | ✅ | — | — |
 
 - Si un push o una pull request **solo cambia documentación** (`*.md` o `docs/`), no se ejecuta nada.
 - El análisis semanal de OWASP se ejecuta los lunes a las 6:23 UTC.
-- Cualquier etapa se puede lanzar suelta desde **Actions**, eligiendo su workflow y pulsando **Run workflow**.
+- Cualquier etapa, salvo la 7, se puede lanzar suelta desde **Actions**, eligiendo su workflow y pulsando **Run workflow**.
 
 ### Publicar una versión
 Las versiones se publican con el workflow **Release** (`.github/workflows/release.yml`): **Actions → Release → Run workflow**, sobre `main`, eligiendo el tipo de versión.
@@ -207,6 +248,7 @@ A partir de ahí todo es automático:
 2. Deja en `main` la siguiente versión de desarrollo (por ejemplo, `1.0.10-SNAPSHOT`).
 3. Lanza el pipeline sobre la etiqueta, que genera los instaladores.
 4. Publica la [release](https://github.com/Andreaavr/DeltaBlade/releases) con los instaladores y el changelog, que se genera con las pull requests incluidas desde la versión anterior.
+5. Publica el JAR en [GitHub Packages](#github-packages-maven).
 
 La versión del `pom.xml` no se cambia a mano.
 
@@ -384,6 +426,7 @@ Los sprites de pixel-art del juego proceden del **Space Shooter Pack** de **RGS_
 - [How to Run](#how-to-run)
 - [Executable JAR](#executable-jar)
 - [Installers (Mac, Windows, Linux)](#installers-mac-windows-linux)
+- [GitHub Packages (Maven)](#github-packages-maven-1)
 - [Game Language](#game-language)
 - [Global High Scores](#global-high-scores)
 - [How to Play](#how-to-play)
@@ -476,7 +519,45 @@ Output: `target/dist/`
 - Windows: `.exe` (needs [WiX 3](https://wixtoolset.org/))
 - Linux: `.deb` (needs `fakeroot`), Arch tarball and `.AppImage`
 
-All three platforms are built by GitHub Actions when a [version is published](#publishing-a-version) (last stage of the [pipeline](#cicd-pipeline)) or by running the **Package** workflow manually.
+All three platforms are built by GitHub Actions when a [version is published](#publishing-a-version) (stage 6 of the [pipeline](#cicd-pipeline)) or by running the **Package** workflow manually.
+
+## GitHub Packages (Maven)
+Every version is also published as a Maven artifact on [GitHub Packages](https://github.com/Andreaavr/DeltaBlade/packages), so it can be used as a dependency in another project. `mvn deploy` does this in the last stage of the [pipeline](#cicd-pipeline) when a [version is published](#publishing-a-version).
+
+GitHub requires authentication to download packages, even public ones. To use DeltaBlade from another project:
+
+1. Create a token in [GitHub → Settings → Developer settings → Personal access tokens (classic)](https://github.com/settings/tokens) with the `read:packages` scope.
+2. Add the token to your `~/.m2/settings.xml` (never to a file in the repository):
+   ```xml
+   <settings>
+     <servers>
+       <server>
+         <id>github</id>
+         <username>YOUR_USERNAME</username>
+         <password>YOUR_TOKEN</password>
+       </server>
+     </servers>
+   </settings>
+   ```
+3. Add the repository and the dependency to the other project's `pom.xml`, with the version you want:
+   ```xml
+   <repositories>
+     <repository>
+       <id>github</id>
+       <url>https://maven.pkg.github.com/andreaavr/DeltaBlade</url>
+     </repository>
+   </repositories>
+
+   <dependencies>
+     <dependency>
+       <groupId>deltablade</groupId>
+       <artifactId>deltablade</artifactId>
+       <version>VERSION</version>
+     </dependency>
+   </dependencies>
+   ```
+
+The published JAR is built on Linux. To play on Windows or macOS, use the [installers](#installers-mac-windows-linux).
 
 ## Game Language
 The game is available in **Spanish** (default) and **English**. The language is changed in **OPTIONS → LANGUAGE** and applies after restarting the game.
@@ -544,6 +625,7 @@ The **Pipeline CI/CD** workflow (`.github/workflows/pipeline.yml`) calls the oth
 | 4. Javadoc | `javadoc.yml` | Generates the Javadoc and publishes it to GitHub Pages | `github-pages` |
 | 5. JAR and Docker image | `jar-docker.yml` | Executable JAR (Linux) and Docker image | `DeltaBlade-jar-linux`, `DeltaBlade-docker` |
 | 6. Native installers | `package.yml` | Installers for macOS, Windows and Linux | `DeltaBlade-mac-aarch64`, `DeltaBlade-win-x64`, `DeltaBlade-linux-x64` |
+| 7. GitHub Packages | `publish.yml` | Publishes the JAR to the Maven repository with `mvn deploy` | `deltablade:deltablade` package |
 
 Results and artifacts are in the **Actions** tab.
 
@@ -556,10 +638,11 @@ Results and artifacts are in the **Actions** tab.
 | 4. Javadoc | — | ✅ | — | — | ✅ |
 | 5. JAR and Docker image | — | ✅ | ✅ | — | ✅ |
 | 6. Native installers | — | — | ✅ and the release is created | — | ✅ |
+| 7. GitHub Packages | — | — | ✅ | — | — |
 
 - If a push or pull request **only changes documentation** (`*.md` or `docs/`), nothing runs.
 - The weekly OWASP analysis runs on Mondays at 6:23 UTC.
-- Any stage can be run on its own from **Actions**, by choosing its workflow and clicking **Run workflow**.
+- Any stage except stage 7 can be run on its own from **Actions**, by choosing its workflow and clicking **Run workflow**.
 
 ### Publishing a Version
 Versions are published with the **Release** workflow (`.github/workflows/release.yml`): **Actions → Release → Run workflow**, on `main`, choosing the version type.
@@ -575,6 +658,7 @@ Everything else is automatic:
 2. It leaves the next development version on `main` (for example, `1.0.10-SNAPSHOT`).
 3. It runs the pipeline on the tag, which builds the installers.
 4. It publishes the [release](https://github.com/Andreaavr/DeltaBlade/releases) with the installers and the changelog, generated from the pull requests merged since the previous version.
+5. It publishes the JAR to [GitHub Packages](#github-packages-maven-1).
 
 The version in `pom.xml` is not changed by hand.
 
