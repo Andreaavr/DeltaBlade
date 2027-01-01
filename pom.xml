@@ -6,11 +6,20 @@
 
     <groupId>deltablade</groupId>
     <artifactId>deltablade</artifactId>
-    <version>1.0.8</version>
+    <!-- La cambia maven-release-plugin al publicar una versión (workflow Release); no se edita a mano -->
+    <version>1.0.9-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>DeltaBlade</name>
     <description>Original arcade shooter game built with FXGL</description>
+
+    <!-- Repositorio donde maven-release-plugin crea los commits y las etiquetas -->
+    <scm>
+        <connection>scm:git:https://github.com/Andreaavr/DeltaBlade.git</connection>
+        <developerConnection>scm:git:https://github.com/Andreaavr/DeltaBlade.git</developerConnection>
+        <url>https://github.com/Andreaavr/DeltaBlade</url>
+        <tag>HEAD</tag>
+    </scm>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -66,6 +75,8 @@
         <maven-javadoc-plugin.version>3.11.2</maven-javadoc-plugin.version>
         <maven-site-plugin.version>3.21.0</maven-site-plugin.version>
         <maven-project-info-reports-plugin.version>3.9.0</maven-project-info-reports-plugin.version>
+        <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
+        <build-helper-maven-plugin.version>3.6.1</build-helper-maven-plugin.version>
         <!-- Clave de la API de NVD: se pasa por línea de comandos (-DnvdApiKey=...), nunca se sube al repositorio -->
         <nvdApiKey></nvdApiKey>
         <!-- Permite saltar OWASP Dependency-Check con -DdependencyCheck.skip=true (por ejemplo, en CI sin clave) -->
@@ -397,6 +408,22 @@
                 <artifactId>maven-site-plugin</artifactId>
                 <version>${maven-site-plugin.version}</version>
             </plugin>
+
+            <!-- release:prepare: versión, commits y etiqueta. Lo lanza .github/workflows/release.yml -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-release-plugin</artifactId>
+                <version>${maven-release-plugin.version}</version>
+                <configuration>
+                    <tagNameFormat>v@{project.version}</tagNameFormat>
+                    <scmReleaseCommitComment>Publicar la versión @{releaseLabel}</scmReleaseCommitComment>
+                    <scmDevelopmentCommitComment>Preparar la siguiente versión de desarrollo</scmDevelopmentCommitComment>
+                    <!-- Antes de crear la etiqueta se ejecuta mvn clean verify; OWASP tiene su propio workflow -->
+                    <arguments>-DdependencyCheck.skip=true</arguments>
+                    <!-- El workflow sube los commits y la etiqueta a la vez, solo si todo ha ido bien -->
+                    <pushChanges>false</pushChanges>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -718,6 +745,21 @@
                             </execution>
                         </executions>
                     </plugin>
+                    <!-- jpackage solo admite versiones numéricas: separa los números de 1.0.9-SNAPSHOT -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>${build-helper-maven-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>parse-version</id>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>parse-version</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
                     <plugin>
                         <groupId>org.panteleyev</groupId>
                         <artifactId>jpackage-maven-plugin</artifactId>
@@ -733,7 +775,7 @@
                         </executions>
                         <configuration>
                             <name>DeltaBlade</name>
-                            <appVersion>${app.version}</appVersion>
+                            <appVersion>${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${parsedVersion.incrementalVersion}</appVersion>
                             <vendor>DeltaBlade</vendor>
                             <copyright>DeltaBlade</copyright>
                             <description>Arcade shooter</description>
