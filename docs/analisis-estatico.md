@@ -125,6 +125,22 @@ Aparte, GitHub añade a las pull requests la comprobación *Code scanning result
 | Java 21 | Es la versión con la que se compila y se analiza el proyecto |
 | Java 17 | CodeQL la admite, pero DeltaBlade no compila con ella: usa `List.getFirst()` y `List.getLast()`, añadidos en Java 21. La comprobación está en el README (*Versión mínima de Java*) |
 
+## 5. Trivy
+
+Análisis de la imagen Docker con [Trivy](https://trivy.dev/) (issue #29). Busca vulnerabilidades conocidas en la imagen base (`eclipse-temurin:21-jre`) y en las librerías incluidas en el JAR. Se ejecuta en GitHub Actions, en `.github/workflows/jar-docker.yml`, justo después de construir la imagen.
+
+| Aspecto | Configuración |
+|---|---|
+| Cuándo | En cada push a `main`, al publicar una versión y una vez por semana |
+| Qué muestra | Vulnerabilidades altas y críticas que ya tienen solución |
+| Resultados | [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning) y artefacto `informe-trivy` |
+| Cuándo falla | Solo si no se puede hacer el análisis. Las vulnerabilidades se revisan en Security |
+| Falsos positivos | `.trivyignore`: los dos de `kotlin-stdlib` justificados en el apartado 3 |
+
+Las vulnerabilidades de la imagen base se corrigen al volver a construirla, porque se descarga la última versión de `eclipse-temurin:21-jre`.
+
+La action de Trivy se fija por SHA y no por etiqueta, porque en marzo de 2026 unos atacantes manipularon sus etiquetas para robar secretos ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)).
+
 ## Resumen
 
 | Herramienta | Encontrados | Corregidos | Justificados |

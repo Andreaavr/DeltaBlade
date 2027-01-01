@@ -1,0 +1,7 @@
+# Falsos positivos de Trivy, los mismos que en dependency-check-suppressions.xml.
+# La justificación está en docs/analisis-estatico.md.
+
+# kotlin-stdlib: afecta a la caché del compilador de Kotlin, no a la biblioteca que usa el juego
+CVE-2026-53914
+# kotlin-stdlib: corregida desde Kotlin 1.4.21; el proyecto usa la 1.8.10
+CVE-2020-29582
