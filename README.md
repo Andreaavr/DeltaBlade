@@ -229,10 +229,16 @@ El resultado y los artefactos se ven en la pestaña **Actions**.
 | 5. JAR e imagen Docker | — | ✅ | ✅ | — | ✅ |
 | 6. Instaladores nativos | — | — | ✅ y se crea la release | — | ✅ |
 | 7. GitHub Packages | — | — | ✅ | — | — |
+| CodeQL (workflow aparte) | ✅ | ✅ | — | ✅ | — |
 
 - Si un push o una pull request **solo cambia documentación** (`*.md` o `docs/`), no se ejecuta nada.
-- El análisis semanal de OWASP se ejecuta los lunes a las 6:23 UTC.
+- El análisis semanal de OWASP se ejecuta los lunes a las 6:23 UTC, y el de CodeQL, los miércoles a las 6:41 UTC.
 - Cualquier etapa, salvo la 7, se puede lanzar suelta desde **Actions**, eligiendo su workflow y pulsando **Run workflow**.
+
+### Análisis de seguridad con CodeQL
+El workflow **CodeQL** (`.github/workflows/codeql.yml`) busca vulnerabilidades en el código Java (SAST). Los resultados se publican en [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning).
+
+Encontrar alertas no hace fallar el workflow: solo falla si hay un error de configuración o el código no compila. Más detalles en [docs/analisis-estatico.md](docs/analisis-estatico.md#4-codeql).
 
 ### Publicar una versión
 Las versiones se publican con el workflow **Release** (`.github/workflows/release.yml`): **Actions → Release → Run workflow**, sobre `main`, eligiendo el tipo de versión.
@@ -639,10 +645,16 @@ Results and artifacts are in the **Actions** tab.
 | 5. JAR and Docker image | — | ✅ | ✅ | — | ✅ |
 | 6. Native installers | — | — | ✅ and the release is created | — | ✅ |
 | 7. GitHub Packages | — | — | ✅ | — | — |
+| CodeQL (separate workflow) | ✅ | ✅ | — | ✅ | — |
 
 - If a push or pull request **only changes documentation** (`*.md` or `docs/`), nothing runs.
-- The weekly OWASP analysis runs on Mondays at 6:23 UTC.
+- The weekly OWASP analysis runs on Mondays at 6:23 UTC, and the CodeQL one on Wednesdays at 6:41 UTC.
 - Any stage except stage 7 can be run on its own from **Actions**, by choosing its workflow and clicking **Run workflow**.
+
+### Security Analysis with CodeQL
+The **CodeQL** workflow (`.github/workflows/codeql.yml`) looks for vulnerabilities in the Java code (SAST). Results are published in [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning).
+
+Finding alerts does not make the workflow fail: it only fails on a configuration error or if the code does not compile. More details (in Spanish) in [docs/analisis-estatico.md](docs/analisis-estatico.md#4-codeql).
 
 ### Publishing a Version
 Versions are published with the **Release** workflow (`.github/workflows/release.yml`): **Actions → Release → Run workflow**, on `main`, choosing the version type.

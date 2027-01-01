@@ -1,0 +1,58 @@
+name: CodeQL
+
+# Análisis de seguridad del código (SAST). Los resultados se publican en Security > Code scanning.
+# Va aparte del pipeline: las alertas no hacen fallar el workflow, solo los errores de configuración o compilación.
+
+on:
+  push:
+    branches: [ "**" ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  # Cada semana, porque CodeQL añade reglas nuevas aunque el código no cambie
+  schedule:
+    - cron: '41 6 * * 3'  # miércoles a las 6:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: Análisis SAST (Java 21)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write  # publicar los resultados en la pestaña Security
+
+    steps:
+    - uses: actions/checkout@v5
+
+    # Java 21 es la versión mínima del proyecto: con Java 17 no compila (ver el README)
+    - name: Set up JDK 21
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+
+    - name: Inicializar CodeQL
+      uses: github/codeql-action/init@v4
+      with:
+        languages: java-kotlin
+        build-mode: manual
+        # Reglas por defecto más las de seguridad ampliadas
+        queries: security-extended
+
+    # CodeQL observa esta compilación para analizar el código
+    - name: Compilar
+      run: mvn -B clean compile
+
+    - name: Analizar y publicar los resultados
+      uses: github/codeql-action/analyze@v4
+      with:
+        category: "/language:java-kotlin"

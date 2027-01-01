@@ -94,6 +94,31 @@ La clave de la API del NVD se pasa por línea de comandos y nunca se sube al rep
 
 Las vulnerabilidades de Jackson afectan a la deserialización polimórfica de JSON no confiable. DeltaBlade no la usa directamente (el JSON de las puntuaciones se procesa a mano en `HighScoreClient`), pero se actualiza igualmente porque el cambio es compatible y elimina el riesgo.
 
+## 4. CodeQL
+
+Análisis SAST del código Java con [GitHub CodeQL](https://codeql.github.com/) (issue #28). A diferencia de las herramientas anteriores, no se ejecuta con Maven, sino en GitHub Actions (`.github/workflows/codeql.yml`).
+
+| Aspecto | Configuración |
+|---|---|
+| Cuándo | En cada push y pull request (salvo si solo cambia documentación) y una vez por semana |
+| Lenguaje | `java-kotlin` |
+| Compilación | Manual: `mvn clean compile`. CodeQL la observa para analizar el código |
+| Reglas | `security-extended`: las de seguridad por defecto y las ampliadas |
+| Resultados | [Security → Code scanning](https://github.com/Andreaavr/DeltaBlade/security/code-scanning) |
+
+### Cuándo falla
+
+Las alertas no hacen fallar el workflow. Solo falla si hay un error de configuración o el código no compila.
+
+Aparte, GitHub añade a las pull requests la comprobación *Code scanning results*, que puede salir en rojo si hay alertas nuevas graves. Se ajusta en la configuración de seguridad del repositorio (**Settings**), en la sección de *code scanning*.
+
+### Compatibilidad con Java
+
+| Versión | Resultado |
+|---|---|
+| Java 21 | Es la versión con la que se compila y se analiza el proyecto |
+| Java 17 | CodeQL la admite, pero DeltaBlade no compila con ella: usa `List.getFirst()` y `List.getLast()`, añadidos en Java 21. La comprobación está en el README (*Versión mínima de Java*) |
+
 ## Resumen
 
 | Herramienta | Encontrados | Corregidos | Justificados |
