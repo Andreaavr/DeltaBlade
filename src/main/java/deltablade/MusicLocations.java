@@ -291,8 +291,13 @@ final class MusicLocations {
         if (names.isEmpty()) {
             MusicCatalog.collectFromDevFallback(names);
         }
+        Path base = dir.toAbsolutePath().normalize();
         for (String name : names) {
-            Path dest = dir.resolve(name);
+            // El nombre puede venir de una entrada del JAR: solo se copia si queda dentro de la carpeta (Zip Slip)
+            Path dest = base.resolve(name).normalize();
+            if (!dest.startsWith(base)) {
+                continue;
+            }
             if (Files.exists(dest) || hasSimilarAudio(dir, name)) {
                 continue;
             }

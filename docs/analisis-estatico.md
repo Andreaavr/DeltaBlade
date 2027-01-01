@@ -112,6 +112,12 @@ Las alertas no hacen fallar el workflow. Solo falla si hay un error de configura
 
 Aparte, GitHub añade a las pull requests la comprobación *Code scanning results*, que puede salir en rojo si hay alertas nuevas graves. Se ajusta en la configuración de seguridad del repositorio (**Settings**), en la sección de *code scanning*.
 
+### Resultado
+
+| Regla | Dónde | Gravedad | Evaluación |
+|---|---|---|---|
+| `java/zipslip` (CWE-22) | `MusicCatalog.collectFromJar` → `MusicLocations.seedFromBundled` | Alta | Los nombres salen del propio JAR del juego y ya se descartaban los que llevan `/`, así que el riesgo real era muy bajo. **Corregida:** antes de copiar una canción se comprueba que el destino queda dentro de la carpeta de música |
+
 ### Compatibilidad con Java
 
 | Versión | Resultado |
@@ -126,5 +132,6 @@ Aparte, GitHub añade a las pull requests la comprobación *Code scanning result
 | PMD | 43 | 10 | 33 (estilo y herramientas de desarrollo) |
 | SpotBugs | 76 | 23 | 53 (excluidos con motivo) |
 | Dependency-Check | 3 dependencias | 1 (Jackson actualizado) | 2 (falsos positivos) |
+| CodeQL | 1 | 1 | 0 |
 
-Tras las correcciones, `mvn verify` ejecuta las tres herramientas y solo falla si aparecen problemas nuevos de PMD con prioridad 1-2, avisos de SpotBugs no evaluados o vulnerabilidades con CVSS ≥ 7.
+Tras las correcciones, `mvn verify` ejecuta las tres primeras y solo falla si aparecen problemas nuevos de PMD con prioridad 1-2, avisos de SpotBugs no evaluados o vulnerabilidades con CVSS ≥ 7.
